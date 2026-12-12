@@ -3,8 +3,8 @@
   "version": "1.0.5",
   "files": {
     "status-bar.js": {
-      "bytes": 112932,
-      "sha256": "f78d936eb26aa0e9157012f0c2308bd83a553dfa4865f3ff741605d85936d67e"
+      "bytes": 122282,
+      "sha256": "67981eee0fcb8c4c0002d65c8fa5a532115231dca567ee200351f1d785f9d346"
     },
     "opening.js": {
       "bytes": 332613,
