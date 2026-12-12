@@ -1,10 +1,10 @@
 {
   "format": 1,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "files": {
     "status-bar.js": {
-      "bytes": 107248,
-      "sha256": "03ca4a4dd59ba23bcac4dba48b46a60d2f3638c840232ec9e5df5cb78579cf31"
+      "bytes": 108090,
+      "sha256": "9382e61b26f9faa08990e7e2ce0af9424fd98730073927d2bd6f0006527d022c"
     },
     "opening.js": {
       "bytes": 332613,
