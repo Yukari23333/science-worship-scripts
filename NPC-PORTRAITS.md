@@ -1,10 +1,9 @@
-# NPC portraits (experimental)
+# Science Worship NPC 默认头像（准备发布 1.0.1）
 
-The remote status-bar source currently includes **two default cosplay portrait URLs**, not official anime artwork. The JPG files are hosted by Wikimedia Commons, **not copied into this repository**. When network access fails, the UI shows the NPC name's initial. A locally uploaded image takes priority over any default.
-
-- 御坂美琴 — [Cosplayer of Mikoto Misaka at FFACG 20140720a.jpg](https://commons.wikimedia.org/wiki/File:Cosplayer_of_Mikoto_Misaka_at_FFACG_20140720a.jpg). Wikimedia Commons indicates **CC0**; see file page for author.
-- 白井黑子 — [Cosplayer of Kuroko Shirai at CWT53 20191214b.jpg](https://commons.wikimedia.org/wiki/File:Cosplayer_of_Kuroko_Shirai_at_CWT53_20191214b.jpg). Photo by 玄史生, **CC0 1.0**.
-
-Original characters, names and costumes may involve separate rights. These images are photographs of cosplayers, not official character illustrations. This change is **only in src/status-bar.js on main**; published tag `1.0.0` is unaffected and will not load the new defaults. Do not update `channels.json` before building, releasing and testing a new version.
-
-Other NPCs currently fall back to name initials unless the player uploads an avatar. The photos are linked from Commons and are **not** stored as image files in this repository. Their runtime availability has not yet been tested in SillyTavern.
+- 已移除原先 Cosplay 默认头像功能。
+- 70 名 NPC 使用中文姓名映射到 `avatars/中文姓名.png`；共 72 张图（含御坂美琴和马场芳郎的两个备选图）。
+- 优先级：玩家手动上传 > 对应 NPC 默认头像 > 姓名首字。
+- 资源访问：固定的 `@1.0.1` jsDelivr，其次 GitHub Raw。
+- 目前仅提交了源码映射；头像 PNG 和 dist 发行文件尚待上传。
+- 不应在素材与 dist 都上传、`1.0.1` 标签发布并核验之前修改 `channels.json`。
+- 旧版 `1.0.0` 标签保持原状；旧卡加载器在渠道更新后会获取同一主版本的 `1.0.1`。
