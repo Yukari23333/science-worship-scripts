@@ -1,4 +1,4 @@
-// Science Worship remote status-bar.js 1.0.1
+// Science Worship remote status-bar.js 1.0.2
 /* Science Worship / Academy City Terminal v6.0.0
  * Standalone Tavern Helper script. Read-only MVU adapter; no external assets.
  * Replace the original 悬浮状态栏 script, not MVU-ZOD / 变量结构 / 天数计算.
@@ -35,10 +35,10 @@
   let prefs={...defaults,portraits:{}}, avatarTarget='@player', avatarBusy=false;
   try{const x=JSON.parse(W.localStorage.getItem(prefsKey)||'{}');if(x&&typeof x==='object'){if(Object.hasOwn(FONTS,x.font))prefs.font=x.font;if([90,100,110,120].includes(x.scale))prefs.scale=x.scale;if(x.portraits&&typeof x.portraits==='object')for(const [k,v] of Object.entries(x.portraits)){if(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<400000)Object.defineProperty(prefs.portraits,k,{value:v,writable:true,enumerable:true,configurable:true});}}}catch(_){}
   function savePrefs(){try{W.localStorage.setItem(prefsKey,JSON.stringify(prefs));return true;}catch(_){notice='本地存储空间不足，当前设置仅在本次会话生效。';return false;}}
-  const NPC_AVATAR_NAMES=new Set(["御坂美琴","白井黑子","初春饰利","佐天泪子","食蜂操祈","婚后光子","湾内绢保","泡浮万彬","上条当麻","削板军霸","御坂妹妹","帆风润子","索绮特","马场芳郎","警策看取","凯兹·诺克莱本","多莉","木原幻生","美山写影","芙兰达·塞维伦","弓箭猎虎","操齿凉子","饭栖莉泽","作乐木鸣羽","清清太郎丸","药丸医月","土御门舞夏","月咏小萌","吹寄制理","姬神秋沙","黄泉川爱穗","芳川桔梗","蓝发耳环","冥土追魂","风斩冰华","亚雷斯塔·克劳利","爱华斯","亲船素甘","亲船最中","番外个体","土御门元春","一方通行","海原光贵","结标淡希","麦野沉利","绢旗最爱","泷壶理后","滨面仕上","垣根帝督","砂皿致密","心理定规","誉望万化","茵蒂克丝","萝拉·斯图亚特","史提尔·马格努斯","雪莉·克伦威尔","神裂火织","建宫斋字","五和","奥索拉·阿奎纳","雅妮丝·桑提斯","露琪亚","安洁莉娜","欧莉安娜·汤姆森","前方之风","左方之地","后方之水","右方之火","蕾薇妮雅·柏德蔚","莎夏·克洛伊洁芙"]);
-  const AVATAR_BASES=['https://cdn.jsdelivr.net/gh/Yukari23333/science-worship-scripts@1.0.1/avatars/','https://raw.githubusercontent.com/Yukari23333/science-worship-scripts/1.0.1/avatars/'];
+  const NPC_AVATAR_NAMES=new Set(["一方通行","上条当麻","五和","亚雷斯塔·克劳利","亲船最中","亲船素甘","伊莉莎德","伊莉莎莉娜","佐久辰彦","佐天泪子","作乐木鸣羽","克兰斯·R·察尔斯基","冥土追魂","凯兹·诺克莱本","凯莉莎","初春饰利","削板军霸","前方之风","博士","史提尔·马格努斯","右方之火","后方之水","吹寄制理","固法美伟","土御门元春","土御门舞夏","垣根帝督","埃斯特·罗森塔尔","多莉","奥索拉·阿奎纳","姬神秋沙","婚后光子","安洁莉娜","尼古拉·托尔斯泰","山手","左方之地","布束砥信","帆风润子","建宫斋字","弓箭猎虎","彼亚吉欧·普索尼","御坂妹妹","御坂美琴","心理定规","手盐惠未","操齿凉子","最后之作","月咏小萌","木原幻生","木山春生","查乐","欧提努斯","欧莉安娜·汤姆森","欧雷尔斯","泡浮万彬","泷壶理后","海原光贵","清清太郎丸","湾内绢保","滨面仕上","爱华斯","瓦希莉莎","番外个体","白井黑子","砂皿致密","神裂火织","索绮特","结标淡希","绢旗最爱","美山写影","芙兰达·塞维伦","芳川桔梗","茵蒂克丝","药丸医月","莉梅亚","莎夏·克洛伊洁芙","莎特奥拉·塞克温茨雅","萝拉·斯图亚特","蓝发耳环","蕾薇妮雅·柏德蔚","薇莉安","誉望万化","警策看取","铁网","雅妮丝·桑提斯","雪莉·克伦威尔","雷蒂丽·坦格洛德","露琪亚","风斩冰华","食蜂操祈","饭栖莉泽","马场芳郎","马太·里斯","骑士团长","鸣护艾丽莎","麦野沉利","黄泉川爱穗"]);
+  const AVATAR_BASES=['https://cdn.jsdelivr.net/gh/Yukari23333/science-worship-scripts@1.0.2/avatars/','https://raw.githubusercontent.com/Yukari23333/science-worship-scripts/1.0.2/avatars/'];
   const portraitKey=n=>'npc:'+String(n);
-  const npcPortraitName=n=>{const v=clean(n).replace(/\s+/g,'');return NPC_AVATAR_NAMES.has(v)?v:null;};
+  const npcPortraitName=n=>{let v=clean(n).replace(/\s+/g,'');const aliases={'最后之作(打止)':'最后之作','最后之作（打止）':'最后之作','打止':'最后之作','LastOrder':'最后之作','御坂10032号':'御坂妹妹'};v=aliases[v]||v;return NPC_AVATAR_NAMES.has(v)?v:null;};
   function portrait(k,name,cls=''){
     const custom=Object.hasOwn(prefs.portraits,k)?prefs.portraits[k]:'';
     const mapped=!custom&&k.startsWith('npc:')?npcPortraitName(k.slice(4)):null;
