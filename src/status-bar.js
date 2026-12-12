@@ -187,6 +187,102 @@
 .portal-shell .settings-maintenance .cache-reset{white-space:normal;text-align:center;flex:0 0 auto}
 @container (max-width:410px){.portal-shell .settings-maintenance .cache-reset{width:100%}}
 @container (max-width:410px){.portal-shell .portrait-manager{grid-template-columns:72px minmax(0,1fr);gap:9px;padding:9px}.portal-shell .portrait-preview-frame{width:72px;height:72px}.portal-shell .portrait-size-options{grid-template-columns:repeat(3,minmax(0,1fr))}.portal-shell .portrait-size-option{padding:8px 3px}}
+
+/* 1.0.5 layout polish: shared rhythm, typography and responsive alignment.
+   Scope all changes to the expanded panel; theme artwork and dock stay intact. */
+.portal-shell .body{--content-gap:12px;--inner-pad:clamp(12px,2.1vw,18px);line-height:1.52}
+.portal-shell .body :is(.tile,.event-row,.timeline-intro,.settings-maintenance){box-sizing:border-box;min-width:0}
+.portal-shell .body :is(.heading,.eyebrow,.relname,.hero-name,.hero-identity,.place,.trail,.actiontext,.value){overflow-wrap:anywhere}
+.portal-shell .body .heading{display:flex;align-items:center;flex-wrap:wrap;column-gap:9px;row-gap:3px;line-height:1.35;margin:0 0 13px;font-weight:650}
+.portal-shell .body .heading small{letter-spacing:.11em;font-weight:500;line-height:1.4}
+.portal-shell .body .muted{line-height:1.55}
+.portal-shell .body :is(.scene-grid,.overview-v4,.profile-grid,.settings-stack){gap:var(--content-gap)}
+/* Environment: two balanced columns with readable observational lines. */
+.portal-shell .scene-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.portal-shell .scene-grid>.tile{padding:var(--inner-pad);height:100%;min-width:0}
+.portal-shell .sensor-line{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:10px;padding:10px 0;line-height:1.65}
+.portal-shell .sensor-no{padding-top:3px;text-align:left;line-height:1.5}
+.portal-shell .surroundings .person{display:flex;gap:10px;align-items:flex-start;padding:10px 0}
+.portal-shell .surroundings .person>span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.portal-shell .surroundings .person small{display:block;margin:0;line-height:1.55}
+.portal-shell .surroundings .observation-mark{margin:8px 3px 0 1px}
+/* Overview: preserve distinct time and location compositions, prevent overflow. */
+.portal-shell .overview-v4{align-items:stretch}
+.portal-shell .overview-v4>.tile{min-width:0;gap:3px}
+.portal-shell .overview-v4 .clock{font-variant-numeric:tabular-nums}
+.portal-shell .overview-v4 .date,.portal-shell .overview-v4 .trail{line-height:1.5}
+.portal-shell .overview-v4 .weather{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 10px;min-width:0}
+.portal-shell .overview-v4 .place{max-width:100%;overflow-wrap:anywhere}
+.portal-shell .overview-v4 .trail{max-width:100%;overflow-wrap:anywhere}
+/* Player dossier and statistics: coherent alignment and scan hierarchy. */
+.portal-shell .hero>div:nth-child(2){min-width:0}
+.portal-shell .hero-identity,.portal-shell .hero-reality{line-height:1.5;overflow-wrap:anywhere}
+.portal-shell .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.portal-shell .profile-grid>.tile{min-width:0;height:100%;padding:var(--inner-pad)}
+.portal-shell .profile-grid .profile-stat{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;min-width:0;margin:5px 0 9px}
+.portal-shell .profile-grid .profile-stat b{font-variant-numeric:tabular-nums;line-height:1.1}
+.portal-shell .profile-grid .muted{overflow-wrap:anywhere}
+/* Relationships: responsive cards with consistent vertical rhythm. */
+.portal-shell .relhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-width:0}
+.portal-shell .relhead .search{flex:1 1 auto;min-width:0;max-width:100%;padding:10px 12px}
+.portal-shell .relhead>.muted{flex:none;font-variant-numeric:tabular-nums}
+.portal-shell .relations{align-items:stretch}
+.portal-shell .relations>.tile{display:flex;flex-direction:column;gap:9px;min-width:0;padding:13px 14px;min-height:0}
+.portal-shell .relations .relation-top{display:flex;align-items:center;min-width:0;gap:11px;margin:0}
+.portal-shell .relations .relation-top .portrait-button{flex:none}
+.portal-shell .relations .relname{flex:1 1 auto;min-width:0;margin:0;line-height:1.35}
+.portal-shell .relations .tags{display:flex;flex-wrap:wrap;gap:5px;margin:0;align-content:start}
+.portal-shell .relations .tag{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.portal-shell .relations>.tile>.muted:last-child{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:calc(11px * var(--font-scale));line-height:1.45}
+/* Actions: consistent number, description and arrow baselines. */
+.portal-shell .action{display:grid;grid-template-columns:34px minmax(0,1fr) 18px;align-items:center;gap:12px;width:100%;min-width:0;min-height:62px;padding:12px var(--inner-pad);text-align:left}
+.portal-shell .action .num{width:34px;min-height:32px;align-self:center;font-variant-numeric:tabular-nums}
+.portal-shell .actiontext{min-width:0;line-height:1.65;white-space:normal;overflow-wrap:anywhere}
+.portal-shell .action .arrow{justify-self:end;align-self:center;line-height:1}
+/* Original chronology: harmonize date, title, status and progress. */
+.portal-shell .timeline-intro{min-width:0;gap:16px}
+.portal-shell .timeline-intro>div:first-child{min-width:0}
+.portal-shell .timeline-date{min-width:0}
+.portal-shell .event-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:12px 0}
+.portal-shell .event-toolbar .heading{margin:0}
+.portal-shell .event-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;column-gap:12px;row-gap:7px;align-items:start}
+.portal-shell .event-index{min-width:0;justify-self:stretch;font-variant-numeric:tabular-nums}
+.portal-shell .event-main{display:grid;gap:3px;min-width:0}
+.portal-shell .event-main b{line-height:1.5;overflow-wrap:anywhere}
+.portal-shell .event-main small{margin:0;line-height:1.45}
+.portal-shell .event-state{justify-self:end;white-space:nowrap;line-height:1.4}
+.portal-shell .event-progress{grid-column:2/-1;margin-top:3px;min-width:0}
+/* Settings: align headings and control fields, keep maintenance visually secondary. */
+.portal-shell .settings-stack{gap:var(--content-gap)}
+.portal-shell .settings-stack>.settings-tile{padding:var(--inner-pad);min-width:0}
+.portal-shell .settings-tile h3{line-height:1.35;margin:3px 0 8px}
+.portal-shell .settings-tile .section-head{gap:12px;min-width:0}
+.portal-shell .setting-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.portal-shell .setting-fields label{min-width:0}
+.portal-shell .setting-fields select{min-width:0}
+.portal-shell .theme-grid{gap:9px}
+.portal-shell .theme-option{min-width:0}
+.portal-shell .settings-maintenance{gap:12px}
+.portal-shell .settings-reset-row{padding-top:3px}
+/* Container width is measured inside the status panel, not the browser viewport. */
+@container (max-width:620px){
+  .portal-shell .scene-grid{grid-template-columns:1fr}
+  .portal-shell .overview-v4>.tile{padding:13px}
+  .portal-shell .action{gap:9px;padding:11px 12px}
+}
+@container (max-width:430px){
+  .portal-shell .body{--content-gap:9px;--inner-pad:11px}
+  .portal-shell .profile-grid{grid-template-columns:1fr}
+  .portal-shell .overview-v4{grid-template-columns:1fr}
+  .portal-shell .relhead{gap:7px}
+  .portal-shell .relations>.tile{padding:11px 12px}
+  .portal-shell .event-row{grid-template-columns:27px minmax(0,1fr);column-gap:9px;padding:11px}
+  .portal-shell .event-state{grid-column:2;justify-self:start;white-space:normal;font-size:11px}
+  .portal-shell .event-progress{grid-column:2;min-width:0}
+  .portal-shell .timeline-intro{align-items:flex-start;flex-wrap:wrap}
+  .portal-shell .timeline-date{text-align:left;max-width:100%}
+  .portal-shell .setting-fields{grid-template-columns:1fr}
+}
 `; style.textContent = css + responsiveCss; shadow.append(style);
   const root = D.createElement('div'); root.className = 'shell'; shadow.append(root);
   // Body-level portal avoids the chat form's flex layout, overflow and transformed ancestors.
