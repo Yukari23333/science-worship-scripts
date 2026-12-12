@@ -161,7 +161,7 @@
 .shell:not(.portal-shell)[data-theme=academy]{border-radius:3px;background:linear-gradient(100deg,#102c40,#0c1b2a);}.shell:not(.portal-shell)[data-theme=tokiwadai]{border-radius:6px;background:linear-gradient(90deg,#f7e9df,#fff9ee);border:1px solid #c8a98c;}.shell:not(.portal-shell)[data-theme=tokiwadai] .dock{font-family:var(--chosen-font,"Noto Serif CJK SC",SimSun,Georgia,serif);}.shell:not(.portal-shell)[data-theme=arcana]{border-radius:9px;background:radial-gradient(ellipse at 10% 0%,#49314b,#1c1528 65%);border:1px solid #9d8053;}.shell:not(.portal-shell)[data-theme=arcana] .dock .portrait{border-radius:50%;}.shell:not(.portal-shell)[data-theme=dark]{border-radius:0;background:linear-gradient(110deg,#42232a 0 17%,#1a1a1d 17%);}.shell:not(.portal-shell)[data-theme=dark] .dock .portrait{border-radius:0;}.shell:not(.portal-shell)[data-theme=dark]:before{background:repeating-linear-gradient(120deg,#d34a55 0 10px,#57292f 10px 15px);}
 
 `;
-  const style = D.createElement('style'); style.textContent = css + '\n/* Avatar scaling: panel only; fixed-height dock is unchanged. */\n.portal-shell .hero-portrait,.portal-shell .relation-top .portrait,.portal-shell .person .portrait,.portal-shell .settings-portrait{zoom:var(--portrait-scale,1)}\n'; shadow.append(style);
+  const style = D.createElement('style'); const responsiveCss = `\n/* Avatar scaling and responsive relationship cards; fixed-height dock unchanged. */\n.portal-shell .hero-portrait,.portal-shell .relation-top .portrait,.portal-shell .person .portrait,.portal-shell .settings-portrait{zoom:var(--portrait-scale,1)}\n.portal-shell .body{container-type:inline-size}\n.portal-shell .relations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:clamp(8px,1.5vw,14px);align-items:stretch}\n.portal-shell .relations>.tile{box-sizing:border-box;min-width:0;width:100%;height:100%;overflow-wrap:anywhere}\n.portal-shell .relation-top{min-width:0}\n.portal-shell .relation-top .relname{min-width:0;overflow-wrap:anywhere}\n@container (max-width:430px){.portal-shell .relations{grid-template-columns:1fr}}\n`; style.textContent = css + responsiveCss; shadow.append(style);
   const root = D.createElement('div'); root.className = 'shell'; shadow.append(root);
   // Body-level portal avoids the chat form's flex layout, overflow and transformed ancestors.
   const overlayHost = D.createElement('div'); overlayHost.id = ID + '-overlay';
@@ -169,7 +169,7 @@
   overlayHost.hidden = true; overlayHost.style.setProperty('display','none','important');
   if (typeof getScriptId === 'function') overlayHost.setAttribute('script_id',getScriptId());
   const overlayShadow = overlayHost.attachShadow({mode:'open'});
-  const overlayStyle = D.createElement('style'); overlayStyle.textContent = css; overlayShadow.append(overlayStyle);
+  const overlayStyle = D.createElement('style'); overlayStyle.textContent = css + responsiveCss; overlayShadow.append(overlayStyle);
   const overlayRoot = D.createElement('div'); overlayRoot.className = 'shell portal-shell'; overlayShadow.append(overlayRoot);
   const q = selector => overlayRoot.querySelector(selector) || root.querySelector(selector);
   let geometryFrame = 0, sizeObserver = null;
