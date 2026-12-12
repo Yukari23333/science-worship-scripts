@@ -38,7 +38,7 @@
     // Wikimedia Commons freely licensed cosplay photos; not official anime artwork.
     '御坂美琴':'Cosplayer of Mikoto Misaka at FFACG 20140720a.jpg',
     '白井黑子':'Cosplayer of Kuroko Shirai at CWT53 20191214b.jpg',
-    '佐天泪子':'Cosplayer of Ruiko Saten in FF18 20110731b.jpg'
+    '佐天泪子':'Cosplayer of Ruiko Saten standing at FF18 20110731b.jpg'
   };
   const portraitKey=n=>'npc:'+String(n);
   const defaultPortrait=n=>Object.hasOwn(DEFAULT_PORTRAITS,clean(n))?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(DEFAULT_PORTRAITS[clean(n)])+'?width=256':'';
