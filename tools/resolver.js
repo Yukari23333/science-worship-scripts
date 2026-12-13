@@ -12,16 +12,23 @@ async function fetchBody(url,ms,json=false,cache='default') {
   finally {clearTimeout(t)}
 }
 function ask(c){
-  return new Promise(resolve=>{
-    let best=null,left=c.channels.length,grace=null,done=false;
-    const finish=()=>{if(done)return;done=true;clearTimeout(hard);clearTimeout(grace);resolve(best)};
-    const hard=setTimeout(finish,c.wait);
-    for(const u of c.channels) fetchBody(u,c.wait,true,'no-cache').then(j=>{
-      if(done)return;const v=j?.[String(c.major)];if(!valid(v,c.major)||cmp(v,c.min)<0)return;
-      if(!best||cmp(v,best)>0)best=v;if(grace===null)grace=setTimeout(finish,300);
-    }).catch(()=>{}).finally(()=>{if(--left===0)finish()});
-    if(!left)finish();
-  });
+  const stamp=Date.now();
+  const query=async u=>{
+    try{
+      const j=await fetchBody(u+(u.includes('?')?'&':'?')+'sw_update='+stamp,c.wait,true,'no-store');
+      const v=j?.[String(c.major)];
+      return valid(v,c.major)&&cmp(v,c.min)>=0?v:null;
+    }catch(_){return null}
+  };
+  // The raw repository channel is authoritative; CDN mirrors are fallback only.
+  const raw=c.channels.find(u=>u.startsWith('https://raw.githubusercontent.com/'));
+  const mirrors=Promise.all(c.channels.filter(u=>u!==raw).map(query));
+  return (async()=>{
+    const official=raw?await query(raw):null;
+    if(official)return official;
+    const versions=(await mirrors).filter(Boolean).sort((a,b)=>cmp(b,a));
+    return versions[0]||null;
+  })();
 }
 async function mirror(c,ver,file,check){
   const jobs=c.bases.map(async base=>{const url=base.replace('{version}',ver)+'/dist/'+file;const value=await fetchBody(url,c.downloadWait,file==='release.json');await check(value);return {url,value};});
@@ -46,17 +53,22 @@ function pick(c){
   if(memo.has(key))return memo.get(key);
   const saved=read(ls),ok=valid(saved,c.major)&&cmp(saved,c.min)>=0;
   const p=(async()=>{
-    // Use the cached channel immediately; recheck for the next full page load.
-    const fresh=ask(c).then(v=>{if(v)write(ls,v);return v;});
-    const ver=ok?saved:(await fresh)||c.min;
-    try{return await bundle(c,ver)}catch(e){
-      if(ver===c.min)throw e;
-      console.warn('[Science Worship remote] '+ver+' 下载失败，尝试 '+c.min,e);
-      const result=await bundle(c,c.min);
-      // Avoid repeatedly selecting a broken saved version in this session.
-      if(read(ls)===ver)remove(ls);
-      return result;
+    // Resolve the current version before executing either script.
+    const fresh=await ask(c);
+    const candidates=[...new Set([fresh,ok?saved:null,c.min].filter(Boolean))].sort((a,b)=>cmp(b,a));
+    let lastError;
+    for(const ver of candidates){
+      try{
+        const result=await bundle(c,ver);
+        // Persist only a verified bundle. Do not regress when a mirror is stale.
+        if(!ok||cmp(ver,saved)>=0)write(ls,ver);
+        return result;
+      }catch(e){
+        lastError=e;
+        console.warn('[Science Worship remote] '+ver+' 下载失败，尝试其他兼容版本',e);
+      }
     }
+    throw lastError||Error('没有可用的兼容版本');
   })();memo.set(key,p);
   p.catch(()=>{if(memo.get(key)===p)memo.delete(key)});
   return p;
