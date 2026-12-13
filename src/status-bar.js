@@ -14,6 +14,7 @@
   W[KEY]?.destroy?.();
   const preview = W === window && !!W.__SW_PREVIEW__;
   let disposed = false, timer = null, retry = null, observer = null, subscriptions = [];
+  const openRelations = new Set();
   let expanded = false, tab = 'profile', selected = null, latest = null, current = null, historyOpen = false, signature = '', filter = '', notice = '';
   const THEMES = {
     academy: {name:'学园都市',en:'ACADEMY CITY',sub:'个人观测终端',mark:'⌬',colors:['#0a182a','#1b79c6','#77e4f2']},
@@ -337,6 +338,60 @@
  .portal-shell .canon-date{grid-column:1/-1;padding-bottom:7px;border-bottom:1px solid var(--line)}
  .portal-shell .canon-time{border-left:0!important;padding-left:0}
 }
+
+/* Identity, ability, expandable relationship cards and unified canon module. */
+.portal-shell .identity-card{grid-template-columns:auto minmax(0,1fr);align-items:center;margin-bottom:12px}
+.portal-shell[data-theme=tokiwadai] .identity-card,.portal-shell[data-theme=dark] .identity-card{grid-template-columns:minmax(0,1fr) auto}
+.portal-shell .identity-card .hero-identity{line-height:1.6}
+.portal-shell .ability-card{margin-bottom:12px}
+.portal-shell .ability-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center}
+.portal-shell .ability-value{font-size:calc(19px * var(--font-scale));font-weight:650;line-height:1.45;margin:6px 0;overflow-wrap:anywhere}
+.portal-shell .ability-rank{padding-left:14px;border-left:1px solid var(--line);min-width:0}
+.portal-shell .ability-rank .level{overflow-wrap:anywhere}
+.portal-shell .ability-rank .meterlabel{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.portal-shell[data-theme=academy] .ability-rank{border-left-style:dashed}
+.portal-shell[data-theme=tokiwadai] .ability-rank,.portal-shell[data-theme=arcana] .ability-rank{border-left:3px double var(--line)}
+.portal-shell[data-theme=dark] .ability-rank{border-left-style:dashed}
+.portal-shell .relations{align-items:start}
+.portal-shell .relations>.relation-card{display:block;padding:0;min-height:0;height:auto;perspective:850px;isolation:isolate}
+.portal-shell .relation-card .relation-inner{min-width:0}
+.portal-shell .relation-card .relation-front{min-width:0}
+.portal-shell .relation-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:78px;padding:12px;border:0;background:transparent;color:var(--fg);text-align:left;font:inherit;cursor:pointer}
+.portal-shell .relation-toggle .relation-top{display:flex;align-items:center;min-width:0;flex:1}
+.portal-shell .relation-toggle .relname{min-width:0;overflow-wrap:anywhere}
+.portal-shell .relation-indicator{flex:none;font-size:16px;color:var(--accent);opacity:.8;transition:transform 200ms var(--sw-ease)}
+.portal-shell .expand-card.is-open .relation-indicator{transform:rotate(180deg)}
+.portal-shell .relation-details{min-width:0}
+.portal-shell .relation-detail-inner{min-width:0;display:grid;align-content:start;gap:9px;padding:0 12px 12px}
+.portal-shell .relation-detail-head{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}
+.portal-shell .relation-detail-head .eyebrow{overflow-wrap:anywhere;min-width:0;color:var(--accent)}
+.portal-shell .relation-back{flex:none}
+.portal-shell .relation-edit{justify-self:start}
+.portal-shell .expand-card .relation-details{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 240ms var(--sw-ease),opacity 180ms var(--sw-ease)}
+.portal-shell .expand-card .relation-detail-inner{overflow:hidden;min-height:0;padding-block:0}
+.portal-shell .expand-card.is-open .relation-details{grid-template-rows:1fr;opacity:1}
+.portal-shell .expand-card.is-open .relation-detail-inner{padding-bottom:12px}
+.portal-shell .expand-card .relation-detail-head{border-top:1px solid var(--line);padding-top:8px}
+.portal-shell .flip-card .relation-inner{display:grid;transform-style:preserve-3d;transition:transform 420ms var(--sw-ease)}
+.portal-shell .flip-card.is-open .relation-inner{transform:rotateY(180deg)}
+.portal-shell .flip-card .relation-front,.portal-shell .flip-card .relation-details{grid-area:1/1;backface-visibility:hidden;min-width:0}
+.portal-shell .flip-card .relation-front{display:grid;align-items:center}
+.portal-shell .flip-card .relation-details{transform:rotateY(180deg);padding-top:12px}
+.portal-shell .flip-card .relation-toggle{height:100%}
+.portal-shell[data-theme=tokiwadai] .expand-card .relation-detail-head{border-top:3px double var(--line)}
+.portal-shell[data-theme=arcana] .flip-card .relation-inner{transition-duration:520ms}
+.portal-shell[data-theme=dark] .flip-card .relation-inner{transition-duration:280ms}
+.portal-shell[data-theme=dark] .relation-card{border-left:3px solid #a54d57}
+.portal-shell .canon-events{min-width:0}
+.portal-shell .canon-event-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 12px;border-bottom:1px solid var(--line);margin:0 0 10px}
+.portal-shell .canon-event-heading h2{font-size:calc(21px * var(--font-scale));font-weight:650;margin:4px 0;line-height:1.35}
+.portal-shell .canon-event-heading p{margin:0;color:var(--dim);font-size:calc(11px * var(--font-scale))}
+.portal-shell .canon-events .event-list{margin-bottom:0}
+.portal-shell[data-theme=tokiwadai] .canon-event-heading,.portal-shell[data-theme=arcana] .canon-event-heading{border-bottom:3px double var(--line)}
+.portal-shell[data-theme=arcana] .canon-event-heading{justify-content:center;text-align:center}
+.portal-shell[data-theme=dark] .canon-event-heading{border-bottom-style:dashed}
+@container(max-width:430px){.portal-shell .ability-grid{gap:10px;grid-template-columns:1fr}.portal-shell[data-theme] .ability-rank{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}.portal-shell .relation-toggle{padding:10px;min-height:70px}}
+@media(prefers-reduced-motion:reduce){.portal-shell .relation-inner,.portal-shell .relation-details,.portal-shell .relation-indicator{transition:none!important}}
 `; style.textContent = css + responsiveCss; shadow.append(style);
   const root = D.createElement('div'); root.className = 'shell'; shadow.append(root);
   // Body-level portal avoids the chat form's flex layout, overflow and transformed ancestors.
@@ -406,7 +461,16 @@
   function progress(m){return `<div class="meterlabel"><span>${esc(m.name)}</span><span>${esc(m.text)}</span></div>${m.cap||m.terminal?`<div class="meter" role="progressbar" aria-label="${esc(m.name)}" aria-valuenow="${Math.round(m.pct)}" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="width:${m.pct}%"></div></div>`:''}`;}
   const tile=(title,value,full=false)=>`<section class="tile${full?' full':''}"><div class="heading">${esc(title)}</div>${value}</section>`;
   const txt=v=>`<div class="value">${esc(clean(v)||'待定')}</div>`;
-  function relationList(r){const entries=Object.entries(r?.关系||{}).filter(([n,v])=>v&&typeof v==='object');const q=filter.trim().toLowerCase();const shown=entries.filter(([n,v])=>!q||`${n} ${v.具体关系??''} ${v.结识时间??''}`.toLowerCase().includes(q));return `<div class="relhead"><input class="search" type="search" placeholder="搜索姓名 / 关系" aria-label="搜索关系" value="${esc(filter)}"><span class="relation-count" aria-label="显示人物数">${shown.length}<small> / ${entries.length}</small></span></div><div class="relations">${shown.map(([n,v])=>`<div class="tile"><div class="relation-top"><button type="button" class="portrait-button" data-avatar-edit="${esc(portraitKey(n))}" title="设置头像">${portrait(portraitKey(n),n)}</button><div class="relname">${esc(clean(n))}</div></div><div class="tags">${String(v.具体关系??'').split(/[,，、]/).filter(Boolean).map(t=>`<span class="tag">${esc(clean(t))}</span>`).join('')||'<span class="muted">关系待定</span>'}</div><div class="relation-meta">结识 · ${esc(clean(v.结识时间)||'未知')}</div></div>`).join('')||'<div class="muted">没有匹配的人物</div>'}</div>`;}
+  function relationList(r){
+    const entries=Object.entries(r?.关系||{}).filter(([n,v])=>v&&typeof v==='object');
+    const search=filter.trim().toLowerCase(), shown=entries.filter(([n,v])=>!search||`${n} ${v.具体关系??''} ${v.结识时间??''}`.toLowerCase().includes(search));
+    const flip=['arcana','dark'].includes(activeTheme(r));
+    return `<div class="relhead"><input class="search" type="search" placeholder="搜索姓名 / 关系" aria-label="搜索关系" value="${esc(filter)}"><span class="relation-count" aria-label="显示人物数">${shown.length}<small> / ${entries.length}</small></span></div><div class="relations">${shown.map(([n,v])=>{
+      const key=portraitKey(n), isOpen=openRelations.has(key), title=esc(clean(n));
+      const tags=String(v.具体关系??'').split(/[,，、]/).filter(Boolean).map(t=>`<span class="tag">${esc(clean(t))}</span>`).join('')||'<span class="muted">关系待定</span>';
+      return `<article class="tile relation-card ${flip?'flip-card':'expand-card'}${isOpen?' is-open':''}"><div class="relation-inner"><div class="relation-front"${flip&&isOpen?' inert aria-hidden="true"':''}><button type="button" class="relation-toggle" data-relation-toggle="${esc(key)}" aria-expanded="${isOpen}" aria-label="${isOpen?'收起':'查看'} ${title} 的详情"><span class="relation-top">${portrait(key,n)}<span class="relname">${title}</span></span><span class="relation-indicator" aria-hidden="true">${flip?'⟳':'⌄'}</span></button></div><div class="relation-details"${isOpen?'':' inert aria-hidden="true"'}><div class="relation-detail-inner"><div class="relation-detail-head"><span class="eyebrow">RELATION / ${title}</span>${flip?`<button type="button" class="control relation-back" data-relation-toggle="${esc(key)}" aria-label="返回 ${title} 的正面">↶ 返回</button>`:''}</div><div class="tags">${tags}</div><div class="relation-meta">结识 · ${esc(clean(v.结识时间)||'未知')}</div><button type="button" class="control relation-edit" data-avatar-edit="${esc(key)}">设置头像</button></div></div></div></article>`;
+    }).join('')||'<div class="muted">没有匹配的人物</div>'}</div>`;
+  }
 
   function dateKey(s){const m=String(s?.时间天气?.时间??'').match(/^(\d{4})年-(\d{2})月-(\d{2})日/);if(!m)return '';const key=`${m[1]}-${m[2]}-${m[3]}`;const d=new Date(key+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===key?key:'';}
   const md=d=>d.slice(5).replace('-','.');
@@ -421,9 +485,9 @@
     const center=anchor<0?EVENTS.length-1:anchor;
     const first=Math.max(0,Math.min(center-2,EVENTS.length-5));
     const nearby=EVENTS.slice(first,first+5);
-    const header=`<section class="timeline-intro"><div><div class="eyebrow">CANON / CHRONICLE</div><h2>原作事件</h2><p>${active?'同期篇章':d<EVENTS[0].start?'主线尚未开始':d>EVENTS.at(-1).end?'时间线已结束':'暂无同期篇章'}</p></div></section>`;
+    const header=`<header class="canon-event-heading"><div><div class="eyebrow">CANON / CHRONICLE</div><h2>原作事件</h2><p>${active?'同期篇章':d<EVENTS[0].start?'主线尚未开始':d>EVENTS.at(-1).end?'时间线已结束':'暂无同期篇章'}</p></div></header>`;
     const list=nearby.map(e=>{const now=e===active, later=e.start>d, hidden=later&&!revealFuture, count=e.dates.filter(x=>x<=d).length;return `<article class="event-row ${now?'active':later?'future':'past'}"><span class="event-index">${String(e.id).padStart(2,'0')}</span><div class="event-main"><b class="${now?'event-title':''}">${hidden?'未解锁篇章':esc(e.title)}</b><small>${esc(dateSpan(e))}</small></div><span class="event-state">${now?'当前':later?'未到日期':'日期已过'}</span>${now?`<div class="event-progress"><div class="meterlabel"><span>日历进度</span><span>${count} / ${e.dates.length} 天</span></div><div class="meter"><div class="fill" style="width:${count/e.dates.length*100}%"></div></div></div>`:''}</article>`;}).join('');
-    return `${chronology}${header}<div class="event-toolbar"><span class="heading" style="margin:0">近五个篇章 · ${String(first).padStart(2,'0')}—${String(first+nearby.length-1).padStart(2,'0')}</span><button class="control" type="button" data-command="spoilers" aria-pressed="${revealFuture}">${revealFuture?'隐藏未来篇章':'显示未来篇章'}</button></div><div class="event-list">${list}</div>`;
+    return `${chronology}<section class="tile canon-events">${header}<div class="event-toolbar"><span class="heading" style="margin:0">近五个篇章 · ${String(first).padStart(2,'0')}—${String(first+nearby.length-1).padStart(2,'0')}</span><button class="control" type="button" data-command="spoilers" aria-pressed="${revealFuture}">${revealFuture?'隐藏未来篇章':'显示未来篇章'}</button></div><div class="event-list">${list}</div></section>`;
   }
 
   function panel(s,r,m){
@@ -443,7 +507,7 @@
     const level=clean(r.超现实层级)||'待定', day=esc(s?.$天数??'--');
     for(const shell of [root,overlayRoot]){shell.style.setProperty('--font-scale',String(prefs.scale/100));shell.style.setProperty('--portrait-scale',String(prefs.portraitScale/100));if(prefs.font==='auto')shell.style.removeProperty('--chosen-font');else shell.style.setProperty('--chosen-font',FONTS[prefs.font][1]);}
     const top=`<div class="top"><div class="brand"><span class="logo" aria-hidden="true">${theme.mark}</span><div><strong>${theme.en} / TERMINAL</strong><small>${theme.sub}</small></div></div><div class="controls"><button type="button" class="control ${historyOpen?'active':''}" data-command="history" aria-expanded="${historyOpen}">${selected!==null?'◷ 历史':'<span class="dot"></span>实时'} ${current?'#'+current.id:''}</button><button type="button" class="control" data-command="toggle" aria-expanded="true">收起 ▾</button></div></div>`;
-    const hero=s?`<section class="hero"><button class="portrait-button" type="button" data-avatar-edit="@player" title="设置玩家头像">${portrait('@player',getUser(),'hero-portrait')}</button><div><div class="eyebrow">PERSONAL DOSSIER / ${r.$能力者===false?'魔法师':'能力者'}</div><div class="hero-name">${esc(getUser())}</div><div class="hero-identity">${esc(clean(r.当前身份)||'身份待定')}</div><div class="hero-reality">${r.$能力者===false?'魔法路径':'个人现实'} · ${ruby(r.超现实形式)}</div></div><div class="hero-rank"><div class="eyebrow">RANK / 超现实层级</div><div class="level">${ruby(r.超现实层级)}</div>${progress(m)}</div></section>`:'';
+    const hero=s?`<section class="hero identity-card"><button class="portrait-button" type="button" data-avatar-edit="@player" title="设置玩家头像">${portrait('@player',getUser(),'hero-portrait')}</button><div><div class="eyebrow">IDENTITY / 身份</div><div class="hero-name">${esc(getUser())}</div><div class="hero-identity">${esc(clean(r.当前身份)||'身份待定')}</div></div></section><section class="tile ability-card"><div class="heading">能力 <small>${r.$能力者===false?'ARCANA':'ABILITY'}</small></div><div class="ability-grid"><div class="ability-nature"><div class="eyebrow">${r.$能力者===false?'MAGIC / 魔法路径':'PERSONAL REALITY / 个人现实'}</div><div class="ability-value">${ruby(r.超现实形式)}</div><div class="muted">${r.$能力者===false?'魔法师':r.$能力者===true?'能力者':'类型待定'}</div></div><div class="ability-rank"><div class="eyebrow">RANK / 超现实层级</div><div class="level">${ruby(r.超现实层级)}</div>${progress(m)}</div></div></section>`:'';
     const overview=s?`<div class="overview-v4 scene-overview"><section class="tile weather-tile"><div class="eyebrow">WEATHER / 天气</div><div class="weather-reading"><span class="weather-condition" style="--weather-color:${weatherColor(w.天气颜色,themeId)}">${esc(clean(w.天气类型)||'待定')}</span><span class="weather-temperature" style="--weather-color:${weatherColor(w.温度颜色,themeId)}">${esc(clean(w.温度数值)||'--')}</span></div></section><section class="tile location-tile"><div class="eyebrow">LOCATION / 当前位置</div><div class="place">${esc(place)}</div><div class="trail">${esc(trail)}</div><div class="location-art" aria-hidden="true"><i></i><i></i><i></i></div></section></div>`:'';
     const entering=expanded&&(!overlayRoot.querySelector('.body')||overlayRoot.dataset.page!==tab||previousTheme!==themeId);
     const detail=expanded?`<div class="drawer">${top}${historyMarkup()}${selected!==null?'<div class="note historical">历史快照</div>':''}<div class="panel"><div class="tabs" role="tablist" aria-label="状态栏页签">${[['profile','角色','◇'],['scene','环境','⌖'],['relations','关系','◎'],['events','原作','◫'],['settings','设置','⚙']].map(([id,title,symbol])=>`<button type="button" role="tab" aria-selected="${tab===id}" class="tab ${tab===id?'active':''}" data-tab="${id}"><span class="tab-symbol" aria-hidden="true">${symbol}</span><span class="tab-label">${title}</span></button>`).join('')}</div><div class="body${entering?' page-enter':''}" role="tabpanel">${tab==='settings'?settingsPanel(r,themeId):s?`${tab==='profile'?hero:''}${tab==='scene'?overview:''}${panel(s,r,m)}`:'<div class="empty">等待角色数据…</div>'}</div><div class="footer"><span>SCIENCE WORSHIP</span><span>${selected===null?'最新状态':'历史状态'} / ${esc(t.date)}</span></div></div>${notice?`<div class="note" role="status">${esc(notice)}</div>`:''}</div>`:'';
@@ -456,7 +520,7 @@
   function schedule(delay=130){if(disposed)return;clearTimeout(timer);timer=setTimeout(()=>refresh(),delay);}
   function mount(){if(disposed)return;const form=D.getElementById('form_sheld'), input=D.getElementById('send_form'), target=form||input?.parentElement||D.getElementById('sheld')||D.body;if(!target)return;if(host.parentElement!==target)target.prepend(host);host.style.position=target===D.body?'fixed':'';if(target===D.body){host.style.bottom='0';host.style.left='0';}else{host.style.bottom='';host.style.left='';}}
   function fillAction(i){if(selected!==null)return;const action=lines(current?.stat?.$行动选项).map(clean)[i];if(!action)return;const input=D.getElementById('send_textarea')||D.querySelector('#send_form textarea');if(!input||input.disabled||input.readOnly){notice='未找到可用聊天输入框。';render();return;}const existing=input.value||'';if(existing.trim()&&existing.trim()!==action){notice='输入框已有草稿，请清空后再选择行动。';render();return;}const setter=Object.getOwnPropertyDescriptor(W.HTMLTextAreaElement.prototype,'value')?.set;if(setter&&input instanceof W.HTMLTextAreaElement)setter.call(input,action);else input.value=action;input.dispatchEvent(new W.Event('input',{bubbles:true}));input.focus();notice='已填写行动。';render();}
-  for(const surface of [root,overlayRoot])surface.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cmd=b.dataset.command;if(b.dataset.avatarEdit){avatarTarget=b.dataset.avatarEdit;tab='settings';notice='';render();const body=q('.body'), target=q('.portrait-manager');if(body&&target)body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-12;}else if(cmd==='clear-avatar'){delete prefs.portraits[avatarTarget];notice='头像已清除。';savePrefs();render();}else if(b.dataset.avatarScale){const n=Number(b.dataset.avatarScale);if([75,90,100,110,125,150].includes(n)){prefs.portraitScale=n;savePrefs();render();}}else if(cmd==='clear-update-cache'){
+  for(const surface of [root,overlayRoot])surface.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cmd=b.dataset.command;if(b.dataset.relationToggle){const key=b.dataset.relationToggle, card=b.closest('.relation-card');if(!card)return;const opened=!openRelations.has(key);if(opened)openRelations.add(key);else openRelations.delete(key);card.classList.toggle('is-open',opened);const front=card.querySelector('.relation-front'), details=card.querySelector('.relation-details'), toggle=card.querySelector('.relation-toggle');toggle.setAttribute('aria-expanded',String(opened));toggle.setAttribute('aria-label',(opened?'收起 ':'查看 ')+toggle.querySelector('.relname').textContent+' 的详情');details.inert=!opened;details.toggleAttribute('aria-hidden',!opened);if(!opened)details.setAttribute('aria-hidden','true');if(card.classList.contains('flip-card')){front.inert=opened;if(opened)front.setAttribute('aria-hidden','true');else front.removeAttribute('aria-hidden');(opened?card.querySelector('.relation-back'):toggle)?.focus({preventScroll:true});}return;}else if(b.dataset.avatarEdit){avatarTarget=b.dataset.avatarEdit;tab='settings';notice='';render();const body=q('.body'), target=q('.portrait-manager');if(body&&target)body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-12;}else if(cmd==='clear-avatar'){delete prefs.portraits[avatarTarget];notice='头像已清除。';savePrefs();render();}else if(b.dataset.avatarScale){const n=Number(b.dataset.avatarScale);if([75,90,100,110,125,150].includes(n)){prefs.portraitScale=n;savePrefs();render();}}else if(cmd==='clear-update-cache'){
   if(!W.confirm('清除 Science Worship 远程脚本版本缓存并刷新页面？\n\n不会删除游戏存档、自定义头像或外观设置。'))return;
   try{
     const storage=W.localStorage, prefix='sw-remote:Yukari23333/science-worship-scripts@';
