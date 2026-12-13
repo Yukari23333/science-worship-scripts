@@ -81,10 +81,10 @@
   }
   async function checkVersion(){
     if(disposed||updateBusy)return;
-    updateBusy='check';updateMessage='';render();
+    updateBusy='check';updateMessage='';renderUpdate();
     try{const v=await queryUpdateChannel();if(disposed)return;updateLatest=v;updateCheckedAt=Date.now();if(!v)updateMessage='无法获取最新版本，请检查网络后重试。';}
     catch(_){updateLatest=null;updateCheckedAt=Date.now();updateMessage='检查更新失败，请重试。';}
-    finally{updateBusy='';if(!disposed)render()}
+    finally{updateBusy='';if(!disposed)renderUpdate()}
   }
   function canReloadForUpdate(){
     const input=D.getElementById('send_textarea'),ctx=W.SillyTavern?.getContext?.()||{};
@@ -92,8 +92,8 @@
   }
   async function installVersion(){
     if(disposed||updateBusy||!updateAvailable())return;
-    if(!canReloadForUpdate()){updateMessage='请先结束生成、关闭建档窗口并处理未发送草稿。';render();return}
-    updateBusy='install';updateMessage='正在获取版本并校验发布文件…';render();
+    if(!canReloadForUpdate()){updateMessage='请先结束生成、关闭建档窗口并处理未发送草稿。';renderUpdate();return}
+    updateBusy='install';updateMessage='正在获取版本并校验发布文件…';renderUpdate();
     try{
       const v=await queryUpdateChannel();if(disposed)return;
       updateLatest=v;updateCheckedAt=Date.now();
@@ -109,14 +109,16 @@
       const storage=W.localStorage,keys=new Set([UPDATE_PREFIX+'1.0.0',UPDATE_PREFIX+'1.0.2']);
       for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k?.startsWith(UPDATE_PREFIX)&&validUpdateVersion(k.slice(UPDATE_PREFIX.length))&&compareUpdateVersions(v,k.slice(UPDATE_PREFIX.length))>=0)keys.add(k)}
       for(const k of keys)storage.setItem(k,v);
-      updateMessage='校验通过，正在刷新酒馆…';render();W.location.reload();
+      updateMessage='校验通过，正在刷新酒馆…';renderUpdate();W.location.reload();
     }catch(err){updateMessage='更新未完成：'+String(err?.message||err)+'。当前运行版本未变。';}
-    finally{updateBusy='';if(!disposed)render()}
+    finally{updateBusy='';if(!disposed)renderUpdate()}
   }
-  function queueVersionCheck(){
+  function queueVersionCheck(fromCover=false){
     if(preview||disposed||updateBusy||updateQueued||Date.now()-updateCheckedAt<60000)return;
-    updateQueued=true;W.setTimeout(()=>{updateQueued=false;if(!disposed&&expanded&&tab==='settings'&&!updateBusy)checkVersion()},0);
+    updateQueued=true;W.setTimeout(()=>{updateQueued=false;if(!disposed&&(fromCover||(expanded&&tab==='settings'))&&!updateBusy)checkVersion()},0);
   }
+  function notifyVersionUI(){try{W.dispatchEvent(new W.Event('sw-version-ui-change'))}catch(_){}}
+  function renderUpdate(){if(!disposed)render();notifyVersionUI()}
   function settingsPanel(r,themeId){
     const options=portraitOptions(r), name=avatarTarget==='@player'?getUser():avatarTarget.slice(4);
     return `<div class="settings-stack">
@@ -653,8 +655,8 @@ input,select{min-width:0;width:100%;border:1px solid var(--line);background:var(
   for(const surface of [root,overlayRoot])surface.addEventListener('change',e=>{if(e.target.matches('[data-avatar-file]')){uploadPortrait(e.target.files?.[0]);}else if(e.target.matches('[data-avatar-target]')){avatarTarget=e.target.value;render();}else if(e.target.matches('[data-pref]')){const k=e.target.dataset.pref,v=e.target.value;if(k==='font'&&Object.hasOwn(FONTS,v))prefs.font=v;else if(k==='scale'&&[90,100,110,120].includes(Number(v)))prefs.scale=Number(v);savePrefs();render();q('[data-pref="'+k+'"]')?.focus();}else if(e.target.matches('[data-history]')){selected=e.target.value==='live'?null:Number(e.target.value);notice='';refresh(true);}});
   for(const surface of [root,overlayRoot])surface.addEventListener('input',e=>{if(e.target.matches('.search')){filter=e.target.value;const temp=D.createElement('div');temp.innerHTML=relationList(current?.stat?.角色);q('.relations')?.replaceWith(temp.querySelector('.relations'));const count=q('.relation-count');if(count)count.replaceWith(temp.querySelector('.relation-count'));}});
   function listen(event,fn){if(!event||typeof eventOn!=='function')return;try{const handle=eventOn(event,fn);subscriptions.push(()=>{try{if(typeof handle?.stop==='function')handle.stop();else if(typeof handle?.unsubscribe==='function')handle.unsubscribe();else if(typeof handle==='function')handle();else if(typeof eventRemoveListener==='function')eventRemoveListener(event,fn);}catch(e){}});}catch(e){console.warn('[Science Worship] listener',event,e);}}
-  function destroy(){if(disposed)return;disposed=true;clearTimeout(timer);clearInterval(retry);observer?.disconnect();subscriptions.splice(0).forEach(fn=>fn());window.removeEventListener('pagehide',destroy);if(geometryFrame)W.cancelAnimationFrame(geometryFrame);sizeObserver?.disconnect();W.removeEventListener('resize',queueGeometry);W.removeEventListener('scroll',queueGeometry,true);viewport?.removeEventListener('resize',queueGeometry);viewport?.removeEventListener('scroll',queueGeometry);D.removeEventListener('keydown',escapeDrawer);D.removeEventListener('click',outsideDrawer,true);overlayHost.remove();host.remove();if(W[KEY]?.destroy===destroy)delete W[KEY];}
-  W[KEY]={destroy,refresh:()=>refresh(true)};window.addEventListener('pagehide',destroy,{once:true});
+  function destroy(){if(disposed)return;disposed=true;clearTimeout(timer);clearInterval(retry);observer?.disconnect();subscriptions.splice(0).forEach(fn=>fn());window.removeEventListener('pagehide',destroy);if(geometryFrame)W.cancelAnimationFrame(geometryFrame);sizeObserver?.disconnect();W.removeEventListener('resize',queueGeometry);W.removeEventListener('scroll',queueGeometry,true);viewport?.removeEventListener('resize',queueGeometry);viewport?.removeEventListener('scroll',queueGeometry);D.removeEventListener('keydown',escapeDrawer);D.removeEventListener('click',outsideDrawer,true);overlayHost.remove();host.remove();if(W[KEY]?.destroy===destroy){delete W[KEY];notifyVersionUI();}}
+  W[KEY]={destroy,refresh:()=>refresh(true),versionUI:{markup:updateMarkup,check:checkVersion,install:installVersion,autoCheck:()=>queueVersionCheck(true)}};notifyVersionUI();window.addEventListener('pagehide',destroy,{once:true});
   mount();D.body.append(overlayHost);render();
   if(typeof tavern_events!=='undefined'){
     ['MESSAGE_RECEIVED','MESSAGE_UPDATED','MESSAGE_EDITED','MESSAGE_DELETED','MESSAGE_SWIPED','CHARACTER_MESSAGE_RENDERED','GENERATION_ENDED'].forEach(k=>listen(tavern_events[k],()=>schedule()));
