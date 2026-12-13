@@ -1,14 +1,14 @@
 {
   "format": 1,
-  "version": "1.0.8",
+  "version": "1.0.9",
   "files": {
     "status-bar.js": {
       "bytes": 117364,
-      "sha256": "4e38015ac12504386ed9d669fe865da7a8b84cefab30014efe1079efa955d3df"
+      "sha256": "0fd3f89dfb70bc8583f7647bae2d6190d0aa879540f866e2a76f5db1be375649"
     },
     "opening.js": {
-      "bytes": 386063,
-      "sha256": "11997ce51fc0fab0bd93d5ab62a59852f4b3db70df53857711268fa186d5a06a"
+      "bytes": 389185,
+      "sha256": "3483daf2b1a6912d5860d5f2dc31267950be3c8f5163bb1e884446955742a7bc"
     }
   }
 }
