@@ -15,7 +15,7 @@
   W[KEY]?.destroy?.();
   const preview = W === window && !!W.__SW_PREVIEW__;
   let disposed = false, timer = null, retry = null, observer = null, subscriptions = [];
-  let expanded = false, tab = 'scene', selected = null, latest = null, current = null, historyOpen = false, signature = '', filter = '', notice = '';
+  let expanded = false, tab = 'profile', selected = null, latest = null, current = null, historyOpen = false, signature = '', filter = '', notice = '';
   const THEMES = {
     academy: {name:'学园都市',en:'ACADEMY CITY',sub:'个人观测终端',mark:'⌬',colors:['#0a182a','#1b79c6','#77e4f2']},
     tokiwadai: {name:'常盘台',en:'TOKIWADAI',sub:'校园生活纪事',mark:'✿',colors:['#fff8f4','#b66c83','#d3af83']},
@@ -290,6 +290,54 @@
   .portal-shell *{transition:none!important}
   .portal-shell :is(.control,.action,.theme-option,.portrait-size-option):active{transform:none}
 }
+
+/* V6.1 / Five-tab organization: character dossier + actions, scene, relations, canon, settings. */
+.portal-shell .profile-actions{margin-top:14px;min-width:0}
+.portal-shell .profile-actions>.heading{padding-inline:2px;margin:0 0 11px}
+.portal-shell .scene-overview .weather-tile,.portal-shell .scene-overview .location-tile{min-height:105px}
+.portal-shell .weather-reading{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:8px 0 2px}
+.portal-shell .weather-condition{font-size:calc(16px * var(--font-scale));font-weight:500;color:var(--weather-color,var(--fg))}
+.portal-shell .weather-temperature{font-size:calc(30px * var(--font-scale));font-weight:650;line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--weather-color,var(--accent))}
+.portal-shell .canon-clock{margin-bottom:12px}
+.portal-shell .canon-clock-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.9fr) minmax(0,.65fr);gap:12px}
+.portal-shell .canon-metric{min-width:0;padding-left:12px;border-left:1px solid var(--line)}
+.portal-shell .canon-metric:first-child{border-left:0;padding-left:0}
+.portal-shell .canon-metric>span{display:block;color:var(--dim);font-size:calc(10px * var(--font-scale));letter-spacing:.07em;margin-bottom:5px}
+.portal-shell .canon-metric>b{display:block;color:var(--accent);font-size:calc(20px * var(--font-scale));line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.portal-shell .canon-date>b{font-size:calc(14px * var(--font-scale))}
+.portal-shell .timeline-intro{padding-block:12px}
+.portal-shell .timeline-intro h2{font-size:calc(20px * var(--font-scale))}
+.portal-shell[data-theme=academy] .canon-clock .canon-metric>b{font-family:var(--chosen-font,ui-monospace,Consolas,monospace)}
+.portal-shell[data-theme=academy] .scene-overview .weather-tile{background:linear-gradient(135deg,#152e40,#0e2030)}
+.portal-shell[data-theme=tokiwadai] .scene-overview .weather-tile{grid-column:2;grid-row:1;text-align:center;border:0;border-left:3px double #e0c6ae;border-radius:0;background:repeating-linear-gradient(0deg,transparent 0 26px,#d4baa42b 27px 28px);box-shadow:none}
+.portal-shell[data-theme=tokiwadai] .weather-reading{justify-content:center}
+.portal-shell[data-theme=tokiwadai] .weather-temperature,.portal-shell[data-theme=tokiwadai] .canon-metric>b{font-family:var(--chosen-font,Georgia,serif);font-weight:400}
+.portal-shell[data-theme=tokiwadai] .canon-metric:not(:first-child){border-left:3px double #dfc6ae}
+.portal-shell[data-theme=arcana] .scene-overview .weather-tile{align-items:center;text-align:center;background:radial-gradient(ellipse at center,#5b3b6a55,transparent 70%),var(--surface)}
+.portal-shell[data-theme=arcana] .weather-reading{justify-content:center}
+.portal-shell[data-theme=arcana] .weather-temperature,.portal-shell[data-theme=arcana] .canon-metric>b{font-family:var(--chosen-font,Georgia,serif);font-weight:400}
+.portal-shell[data-theme=arcana] .canon-metric:not(:first-child){border-left:3px double #7f6546}
+.portal-shell[data-theme=dark] .scene-overview .weather-tile{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:0;border-bottom:1px dashed #6b5558}
+.portal-shell[data-theme=dark] .weather-reading{margin:0}
+.portal-shell[data-theme=dark] .weather-temperature,.portal-shell[data-theme=dark] .canon-metric>b{font-style:italic}
+.portal-shell[data-theme=dark] .canon-metric:not(:first-child){border-left-style:dashed}
+@container(max-width:430px){
+ .portal-shell .scene-overview .weather-tile,.portal-shell .scene-overview .location-tile{min-height:88px}
+ .portal-shell .weather-reading{gap:4px 8px}
+ .portal-shell .weather-temperature{font-size:calc(22px * var(--font-scale))}
+ .portal-shell .weather-condition{font-size:calc(13px * var(--font-scale))}
+ .portal-shell .canon-clock-grid{gap:7px;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.65fr)}
+ .portal-shell .canon-metric{padding-left:7px}
+ .portal-shell .canon-metric>b{font-size:calc(16px * var(--font-scale))}
+ .portal-shell .canon-date>b{font-size:calc(12px * var(--font-scale))}
+ .portal-shell .canon-metric>span{font-size:9px;letter-spacing:0}
+}
+@container(max-width:330px){
+ .portal-shell[data-theme=tokiwadai] .scene-overview .weather-tile{grid-column:1;grid-row:1;border-left:0;border-bottom:3px double #d5b99e}
+ .portal-shell .canon-clock-grid{grid-template-columns:1fr 1fr}
+ .portal-shell .canon-date{grid-column:1/-1;padding-bottom:7px;border-bottom:1px solid var(--line)}
+ .portal-shell .canon-time{border-left:0!important;padding-left:0}
+}
 `; style.textContent = css + responsiveCss; shadow.append(style);
   const root = D.createElement('div'); root.className = 'shell'; shadow.append(root);
   // Body-level portal avoids the chat form's flex layout, overflow and transformed ancestors.
@@ -365,16 +413,18 @@
   const md=d=>d.slice(5).replace('-','.');
   const dateSpan=e=>`${md(e.start)} — ${md(e.end)}`;
   function eventPanel(s){
-    const d=dateKey(s);if(!d)return '<div class="empty">剧情日期无效，无法定位原著时间线。</div>';
+    const d=dateKey(s), t=timeInfo(s?.时间天气?.时间), day=esc(s?.$天数??'--');
+    const chronology=`<section class="tile canon-clock"><div class="heading">剧情时间 <small>CHRONOLOGY</small></div><div class="canon-clock-grid"><div class="canon-metric canon-date"><span>日期 / DATE</span><b>${esc(t.date)}</b></div><div class="canon-metric canon-time"><span>时间 / TIME</span><b>${esc(t.clock)}</b></div><div class="canon-metric canon-day"><span>天数 / DAY</span><b>${day}</b></div></div></section>`;
+    if(!d)return chronology+'<div class="empty">剧情日期无效，无法定位原著时间线。</div>';
     const active=EVENTS.find(e=>e.start<=d&&d<=e.end);
     // Center a five-chapter window on the active (or nearest) chapter; shift at endpoints.
     const anchor=active?EVENTS.indexOf(active):EVENTS.findIndex(e=>e.start>d);
     const center=anchor<0?EVENTS.length-1:anchor;
     const first=Math.max(0,Math.min(center-2,EVENTS.length-5));
     const nearby=EVENTS.slice(first,first+5);
-    const header=`<section class="timeline-intro"><div><div class="eyebrow">CANON / CHRONICLE</div><h2>原著事件</h2><p>${active?'同期篇章':d<EVENTS[0].start?'主线尚未开始':d>EVENTS.at(-1).end?'时间线已结束':'暂无同期篇章'}</p></div><div class="timeline-date"><small>剧情日期</small><b>${esc(d.replace(/-/g,'.'))}</b></div></section>`;
+    const header=`<section class="timeline-intro"><div><div class="eyebrow">CANON / CHRONICLE</div><h2>原作事件</h2><p>${active?'同期篇章':d<EVENTS[0].start?'主线尚未开始':d>EVENTS.at(-1).end?'时间线已结束':'暂无同期篇章'}</p></div></section>`;
     const list=nearby.map(e=>{const now=e===active, later=e.start>d, hidden=later&&!revealFuture, count=e.dates.filter(x=>x<=d).length;return `<article class="event-row ${now?'active':later?'future':'past'}"><span class="event-index">${String(e.id).padStart(2,'0')}</span><div class="event-main"><b class="${now?'event-title':''}">${hidden?'未解锁篇章':esc(e.title)}</b><small>${esc(dateSpan(e))}</small></div><span class="event-state">${now?'当前':later?'未到日期':'日期已过'}</span>${now?`<div class="event-progress"><div class="meterlabel"><span>日历进度</span><span>${count} / ${e.dates.length} 天</span></div><div class="meter"><div class="fill" style="width:${count/e.dates.length*100}%"></div></div></div>`:''}</article>`;}).join('');
-    return `${header}<div class="event-toolbar"><span class="heading" style="margin:0">近五个篇章 · ${String(first).padStart(2,'0')}—${String(first+nearby.length-1).padStart(2,'0')}</span><button class="control" type="button" data-command="spoilers" aria-pressed="${revealFuture}">${revealFuture?'隐藏未来篇章':'显示未来篇章'}</button></div><div class="event-list">${list}</div>`;
+    return `${chronology}${header}<div class="event-toolbar"><span class="heading" style="margin:0">近五个篇章 · ${String(first).padStart(2,'0')}—${String(first+nearby.length-1).padStart(2,'0')}</span><button class="control" type="button" data-command="spoilers" aria-pressed="${revealFuture}">${revealFuture?'隐藏未来篇章':'显示未来篇章'}</button></div><div class="event-list">${list}</div>`;
   }
 
   function panel(s,r,m){
@@ -383,9 +433,8 @@
       const env=s.环境, people=lines(env.周围人物), desc=lines(env.描述);
       return `<div class="scene-grid"><section class="tile atmosphere"><div class="heading">环境感知 <small>ATMOSPHERE</small></div><div class="sensor-list">${desc.map((x,i)=>`<div class="sensor-line"><span class="sensor-no">${String(i+1).padStart(2,'0')}</span><span>${esc(clean(x))}</span></div>`).join('')||'<div class="muted">暂无环境描述</div>'}</div></section><section class="tile surroundings"><div class="heading">周围动态 <small>OBSERVATION</small></div>${people.map(x=>{const p=clean(x),match=p.match(/^(.+?)[-－—：:](.*)$/),name=match?match[1].trim():p;return `<div class="person"><i class="observation-mark" aria-hidden="true"></i><span><b>${esc(name)}</b>${match?`<small>${esc(match[2])}</small>`:''}</span></div>`;}).join('')||'<div class="muted">暂无周围动态</div>'}</section></div>`;
     }
-    if(tab==='profile')return `<div class="grid profile-grid">${tile('成长记录 / DEVELOPMENT',`<div class="profile-stat"><b>${esc(m.n)}</b><span>当前提升进度</span></div><div class="muted">${m.cap===250?'晋升需世界级仪式':m.terminal?'最高层级':m.cap?'下一层级：'+m.cap:'层级待定'}</div>`)}${tile('档案信息 / RECORD',`<div class="profile-stat"><b>${Object.keys(r.关系||{}).length}</b><span>已结识人物</span></div><div class="muted">${r.$能力者===false?'魔法师':r.$能力者===true?'能力者':'身份待定'}</div>`)}</div>`;
     if(tab==='relations')return relationList(r);
-    const actions=lines(s.$行动选项).map(clean);return `${selected!==null?'<div class="muted" style="margin-bottom:7px">历史行动</div>':''}${actions.map((a,i)=>`<button type="button" class="action" data-action="${i}" ${selected!==null?'disabled':''}><span class="num">${String(i+1).padStart(2,'0')}</span><span class="actiontext">${esc(a)}</span><span class="arrow">↗</span></button>`).join('')||'<div class="muted">暂无行动建议</div>'}`;
+    const actions=lines(s.$行动选项).map(clean);return `<section class="profile-actions"><div class="heading">行动建议 <small>ACTIONS</small></div>${selected!==null?'<div class="muted" style="margin-bottom:7px">历史行动</div>':''}${actions.map((a,i)=>`<button type="button" class="action" data-action="${i}" ${selected!==null?'disabled':''}><span class="num">${String(i+1).padStart(2,'0')}</span><span class="actiontext">${esc(a)}</span><span class="arrow">↗</span></button>`).join('')||'<div class="muted">暂无行动建议</div>'}</section>`;
   }
   function historyMarkup(){if(!historyOpen)return '';let options='';for(let i=lastId();i>=0;i--){const v=getFloor(i);if(v)options+=`<option value="${i}" ${selected===i?'selected':''}>第 ${i} 层 · ${esc(clean(v.stat.时间天气.时间))}</option>`;}return `<div class="history"><select aria-label="选择历史楼层" data-history><option value="live" ${selected===null?'selected':''}>实时 · 最新楼层</option>${options}</select><button type="button" class="control" data-command="live">返回最新</button></div>`;}
   function render(keepFocus=false){
@@ -396,9 +445,9 @@
     for(const shell of [root,overlayRoot]){shell.style.setProperty('--font-scale',String(prefs.scale/100));shell.style.setProperty('--portrait-scale',String(prefs.portraitScale/100));if(prefs.font==='auto')shell.style.removeProperty('--chosen-font');else shell.style.setProperty('--chosen-font',FONTS[prefs.font][1]);}
     const top=`<div class="top"><div class="brand"><span class="logo" aria-hidden="true">${theme.mark}</span><div><strong>${theme.en} / TERMINAL</strong><small>${theme.sub}</small></div></div><div class="controls"><button type="button" class="control ${historyOpen?'active':''}" data-command="history" aria-expanded="${historyOpen}">${selected!==null?'◷ 历史':'<span class="dot"></span>实时'} ${current?'#'+current.id:''}</button><button type="button" class="control" data-command="toggle" aria-expanded="true">收起 ▾</button></div></div>`;
     const hero=s?`<section class="hero"><button class="portrait-button" type="button" data-avatar-edit="@player" title="设置玩家头像">${portrait('@player',getUser(),'hero-portrait')}</button><div><div class="eyebrow">PERSONAL DOSSIER / ${r.$能力者===false?'魔法师':'能力者'}</div><div class="hero-name">${esc(getUser())}</div><div class="hero-identity">${esc(clean(r.当前身份)||'身份待定')}</div><div class="hero-reality">${r.$能力者===false?'魔法路径':'个人现实'} · ${ruby(r.超现实形式)}</div></div><div class="hero-rank"><div class="eyebrow">RANK / 超现实层级</div><div class="level">${ruby(r.超现实层级)}</div>${progress(m)}</div></section>`:'';
-    const overview=s?`<div class="overview-v4"><section class="tile time-tile"><div class="eyebrow">LOCAL TIME · DAY ${day}</div><div class="clock">${esc(t.clock)}</div><div class="date">${esc(t.date)}</div><div class="weather"><span style="--weather-color:${weatherColor(w.天气颜色,themeId)}">${esc(clean(w.天气类型))}</span> <span style="--weather-color:${weatherColor(w.温度颜色,themeId)}">${esc(clean(w.温度数值))}</span></div></section><section class="tile location-tile"><div class="eyebrow">LOCATION / 当前位置</div><div class="place">${esc(place)}</div><div class="trail">${esc(trail)}</div><div class="location-art" aria-hidden="true"><i></i><i></i><i></i></div></section></div>`:'';
+    const overview=s?`<div class="overview-v4 scene-overview"><section class="tile weather-tile"><div class="eyebrow">WEATHER / 天气</div><div class="weather-reading"><span class="weather-condition" style="--weather-color:${weatherColor(w.天气颜色,themeId)}">${esc(clean(w.天气类型)||'待定')}</span><span class="weather-temperature" style="--weather-color:${weatherColor(w.温度颜色,themeId)}">${esc(clean(w.温度数值)||'--')}</span></div></section><section class="tile location-tile"><div class="eyebrow">LOCATION / 当前位置</div><div class="place">${esc(place)}</div><div class="trail">${esc(trail)}</div><div class="location-art" aria-hidden="true"><i></i><i></i><i></i></div></section></div>`:'';
     const entering=expanded&&(!overlayRoot.querySelector('.body')||overlayRoot.dataset.page!==tab||previousTheme!==themeId);
-    const detail=expanded?`<div class="drawer">${top}${historyMarkup()}${selected!==null?'<div class="note historical">历史快照</div>':''}<div class="panel"><div class="tabs" role="tablist" aria-label="状态栏页签">${[['scene','环境','⌖'],['profile','角色','◇'],['relations','关系','◎'],['actions','行动','↗'],['events','原著事件','◫'],['settings','设置','⚙']].map(([id,title,symbol])=>`<button type="button" role="tab" aria-selected="${tab===id}" class="tab ${tab===id?'active':''}" data-tab="${id}"><span class="tab-symbol" aria-hidden="true">${symbol}</span><span class="tab-label">${title}</span></button>`).join('')}</div><div class="body${entering?' page-enter':''}" role="tabpanel">${tab==='settings'?settingsPanel(r,themeId):s?`${tab==='profile'?hero:''}${tab==='scene'?overview:''}${panel(s,r,m)}`:'<div class="empty">等待角色数据…</div>'}</div><div class="footer"><span>SCIENCE WORSHIP</span><span>${selected===null?'最新状态':'历史状态'} / ${esc(t.date)}</span></div></div>${notice?`<div class="note" role="status">${esc(notice)}</div>`:''}</div>`:'';
+    const detail=expanded?`<div class="drawer">${top}${historyMarkup()}${selected!==null?'<div class="note historical">历史快照</div>':''}<div class="panel"><div class="tabs" role="tablist" aria-label="状态栏页签">${[['profile','角色','◇'],['scene','环境','⌖'],['relations','关系','◎'],['events','原作','◫'],['settings','设置','⚙']].map(([id,title,symbol])=>`<button type="button" role="tab" aria-selected="${tab===id}" class="tab ${tab===id?'active':''}" data-tab="${id}"><span class="tab-symbol" aria-hidden="true">${symbol}</span><span class="tab-label">${title}</span></button>`).join('')}</div><div class="body${entering?' page-enter':''}" role="tabpanel">${tab==='settings'?settingsPanel(r,themeId):s?`${tab==='profile'?hero:''}${tab==='scene'?overview:''}${panel(s,r,m)}`:'<div class="empty">等待角色数据…</div>'}</div><div class="footer"><span>SCIENCE WORSHIP</span><span>${selected===null?'最新状态':'历史状态'} / ${esc(t.date)}</span></div></div>${notice?`<div class="note" role="status">${esc(notice)}</div>`:''}</div>`:'';
     const dock=`<button type="button" class="dock" data-command="toggle" aria-expanded="${expanded}" aria-label="${expanded?'收起':'展开'}状态栏">${portrait('@player',getUser())}<span class="dock-time"><b>${esc(t.clock)}</b><small>${esc(t.date.slice(5,10))} · D${day}</small></span><span class="dock-place"><b title="${esc(clean(s?.环境?.位置)||'位置待定')}">${s?esc(place):'等待角色数据'}</b><small>${esc(clean(w.天气类型))} ${esc(clean(w.温度数值))}</small></span><span class="dock-rank"><b title="${esc(level)}">${esc(level)}</b>${m.cap?`<span class="mini-meter"><i style="width:${m.pct}%"></i></span>`:''}</span><span class="dock-end ${selected!==null?'dock-history':''}">${selected!==null?'◷':''}<span class="dock-label">${expanded?'收起':'展开'}</span><span class="caret" aria-hidden="true">${expanded?'⌄':'⌃'}</span></span></button>`;
     root.innerHTML=dock;overlayRoot.dataset.page=tab;overlayRoot.innerHTML=detail;positionOverlay();
     if(q('.body'))q('.body').scrollTop=scroll;
