@@ -3,12 +3,12 @@
   "version": "1.0.12",
   "files": {
     "status-bar.js": {
-      "bytes": 124512,
-      "sha256": "bf71f150763a4a3c9047486e4a128b06059f777de3da85f7d3a3f05d8e16c06c"
+      "bytes": 124893,
+      "sha256": "4dc5883184ba6e7734aae97ca8d5f8105694569a3d1350a2ded491635216ad52"
     },
     "opening.js": {
-      "bytes": 391151,
-      "sha256": "452f85018d93dd12519322591784dc5eab44fd6e0a3ff088ab14b416b99a2ef2"
+      "bytes": 393961,
+      "sha256": "534e748182a63576fc78c08e9a2a6f46ded1f1889ed716fbae45adf9bc449a7f"
     }
   }
 }
