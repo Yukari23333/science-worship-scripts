@@ -12,7 +12,7 @@ def version(v):
     return v
 
 def loader(v,file):
-    cfg={'repo':REPO,'major':int(v.split('.')[0]),'min':v,'files':FILES,'file':file,'wait':4000,'downloadWait':25000,'channels':[x+REPO+'@main/channels.json' for x in CDNS]+['https://raw.githubusercontent.com/'+REPO+'/main/channels.json'],'bases':[x+REPO+'@{version}' for x in CDNS]+['https://raw.githubusercontent.com/'+REPO+'/{version}']}
+    cfg={'repo':REPO,'major':int(v.split('.')[0]),'min':'1.0.2' if v.split('.')[0]=='1' and tuple(map(int,v.split('.')))>=(1,0,2) else v,'files':FILES,'file':file,'wait':4000,'downloadWait':25000,'channels':['https://raw.githubusercontent.com/'+REPO+'/main/channels.json']+[x+REPO+'@main/channels.json' for x in CDNS],'bases':[x+REPO+'@{version}' for x in CDNS]+['https://raw.githubusercontent.com/'+REPO+'/{version}']}
     resolver=(ROOT/'tools/resolver.js').read_text(encoding='utf-8')
     return '''// Science Worship 远程加载器；由 tools/build.py 自动生成。
 const SW_REMOTE_CFG = %s;
