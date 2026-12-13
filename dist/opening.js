@@ -1,4 +1,4 @@
-// Science Worship remote opening.js 1.1.0
+// Science Worship remote opening.js 1.0.10
 /* Science Worship · Origin Archive v2.1 · Random Archive
  * 酒馆助手独立脚本；新增而非替换状态栏/MVU。开场白须含 <开局创建角色>，并保留初始变量种子。
  * 可直接使用配套完整角色卡。仅对只有 0 楼的新聊天开放，不重写既有剧情。
