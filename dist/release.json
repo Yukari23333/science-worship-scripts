@@ -1,19 +1,21 @@
 {
   "format": 1,
-  "version": "1.1.0",
+  "version": "1.0.15",
   "compatibility": {
-    "cardVersions": [
-      "20261214"
+    "mode": "migration",
+    "targetChannels": [
+      "1.0.14",
+      "1.1.x"
     ]
   },
   "files": {
     "opening.js": {
-      "bytes": 400060,
-      "sha256": "7f9bd04be31c97c8d1f07cd8c495aea7314b3787e1292f34991129948940d2e2"
+      "bytes": 20473,
+      "sha256": "56579ee320a1fd47fe799044d3b07a4a5432523ba94aaacb4bdd5810eca6935d"
     },
     "status-bar.js": {
-      "bytes": 222993,
-      "sha256": "d33bd41c28087c3c1903389a6a4113c6121c53049f62a3604257b1c5d58e306a"
+      "bytes": 20482,
+      "sha256": "d15f2d1988969f0debf83b49f245aa624a41ad4daf845545a74d177c927594b1"
     }
   }
 }
