@@ -18,7 +18,7 @@ def verify(v):
 def promote(v):
     verify(v)
     p=ROOT/'channels.json';j=json.loads(p.read_text(encoding='utf-8'))
-    if j.get('1')!='1.0.14' or j.get('latest')!='1.0.14':raise RuntimeError('旧版渠道必须保留 1.0.14')
+    if j.get('1') not in ('1.0.14','1.0.15') or j.get('latest')!=j.get('1'):raise RuntimeError('旧加载器渠道必须为 1.0.14 或过渡版 1.0.15')
     mapping=j.setdefault('cardVersions',{})
     nums=lambda s:tuple(map(int,s.split('.')))
     for cv in CARD_VERSIONS:
