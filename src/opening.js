@@ -40,6 +40,33 @@ const draftKey=()=> 'draft:'+currentId;
 const saveDraft=()=>currentId&&write(draftKey(),{state:enforcePreset(state),step,stepZero:true});
 const saves=()=>{const r=read('library',[]);return Array.isArray(r)?r.slice(0,30):[]};
 const fmtDate=s=>{const [y,m,d]=s.split('-');return `${y}年-${m}月-${d}日`};
+// Select an existing greeting page without rewriting its text or variables.
+let openingScope='', openingAttempted=false, openingSwitch=null;
+function locateOpening(){
+  const c=ctx(), id=cid(), msgs=chat(), first=msgs[0];
+  if(dead||!id||c.groupId)return;
+  const scope=JSON.stringify([c.characterId??c.name2??'',id]);
+  if(scope!==openingScope){openingScope=scope;openingAttempted=false}
+  if(!msgs.length)return;
+  if(msgs.length!==1||first?.is_user||first?.is_system||getRecord()){openingAttempted=true;return}
+  if(openingAttempted||openingSwitch)return;
+  if(String(first?.mes||'').includes(TOKEN)){openingAttempted=true;return}
+  if(busy||overlay||c.isGenerating===true||D.body?.dataset?.generating==='true'||D.body?.classList.contains('generating')||D.getElementById('send_textarea')?.value?.trim())return;
+  const get=api('getChatMessages'),set=api('setChatMessages');
+  if(!get||!set)return;
+  try{
+    const m=get(0,{include_swipes:true})?.[0];
+    if(!m||!Array.isArray(m.swipes)||m.swipes.length<2)return;
+    const index=m.swipes.findIndex(t=>typeof t==='string'&&t.includes(TOKEN));
+    openingAttempted=true;
+    if(index<0||index===m.swipe_id||dead||cid()!==id||chat().length!==1||chat()[0]!==first)return;
+    const ticket={scope};
+    openingSwitch=ticket;
+    Promise.resolve(set([{message_id:0,swipe_id:index}],{refresh:'affected'}))
+      .catch(e=>W.console?.warn?.('[Science Worship opening] greeting selection failed',e))
+      .finally(()=>{if(openingSwitch===ticket)openingSwitch=null;if(!dead)schedule()});
+  }catch(e){openingAttempted=true;openingSwitch=null;W.console?.warn?.('[Science Worship opening] greeting selection failed',e)}
+}
 const active=()=>chat().length===1&&!chat()[0]?.is_user&&String(chat()[0]?.mes||'').includes(TOKEN);
 const noWrite=()=>{if(!active()||cid()!==currentId)throw Error('聊天已切换或已经开始剧情，请在新的开局聊天中操作。');if(D.body?.dataset?.generating==='true'||ctx().isGenerating===true)throw Error('正在生成，请停止后再创建角色。')};
 const CSS=`
@@ -222,12 +249,12 @@ function bindCoverActions(sh,activate){
     activate(b);
   },true);
 }
-function coverVersionAPI(){return W.__SCIENCE_WORSHIP_TERMINAL_V1__?.versionUI}
+function coverVersionAPI(){return W.__SW_OPENING_PLUGIN__?.versionUI||W.__SCIENCE_WORSHIP_TERMINAL_V1__?.versionUI}
 function refreshCoverVersion(auto=false){
   if(dead)return;
   const slot=cover?.shadowRoot?.querySelector('.cover-version');if(!slot)return;
   const ui=coverVersionAPI();
-  const html=ui?.markup?ui.markup().replace(/data-command="(check-version|install-version)"/g,'data-cover="$1"'):'<div class="version-values"><div><small>当前版本</small><strong>读取中</strong></div><div><small>最新版本</small><strong>尚未获取</strong></div></div><div class="version-actions"><button type="button" disabled>检查更新</button><button type="button" disabled>立即更新</button></div><div class="version-note" role="status">正在等待状态栏加载版本服务…</div>';
+  const html=ui?.markup?ui.markup().replace(/data-command="(check-version|install-version)"/g,'data-cover="$1"'):'<div class="version-values"><div><small>当前版本</small><strong>读取中</strong></div><div><small>最新版本</small><strong>尚未获取</strong></div></div><div class="version-actions"><button type="button" disabled>检查更新</button><button type="button" disabled>立即更新</button></div><div class="version-note" role="status">正在读取版本信息…</div>';
   if(slot.__swVersionHTML!==html){slot.__swVersionHTML=html;slot.innerHTML=html}
   if(auto)ui?.autoCheck?.();
 }
@@ -251,9 +278,9 @@ function activateCoverButton(b,sh){
     report('建档窗口打开失败：'+String(err?.message||err));
   }
 }
-function mount(){if(dead)return;const id=cid(), msgs=chat(), valid=msgs.length&&String(msgs[0]?.mes||'').includes(TOKEN);if(overlay&&id!==currentId)close(true);if(!valid){unmount();return}const target=D.querySelector('#chat .mes[mesid="0"] .mes_text, #chat .mes[data-message-id="0"] .mes_text, .mes[mesid="0"] .mes_text');if(!target){unmount();return}const rec=getRecord(),sig=id+'|'+msgs.length+'|'+(rec?.created||'')+'|'+!!read('draft:'+id,null);if(target===mounted&&cover?.isConnected&&sig===lastSignature)return;unmount();mounted=target;lastSignature=sig;cover=D.createElement('div');cover.id='sw-origin-cover';cover.style.pointerEvents='auto';for(const el of Array.from(target.children)){hidden.push([el,el.style.display]);el.style.display='none'}// Text nodes must also be hidden without changing the underlying chat message.
+function mount(){if(dead)return;locateOpening();const id=cid(), msgs=chat(), valid=msgs.length&&String(msgs[0]?.mes||'').includes(TOKEN);if(overlay&&id!==currentId)close(true);if(!valid){unmount();return}const target=D.querySelector('#chat .mes[mesid="0"] .mes_text, #chat .mes[data-message-id="0"] .mes_text, .mes[mesid="0"] .mes_text');if(!target){unmount();return}const rec=getRecord(),sig=id+'|'+msgs.length+'|'+(rec?.created||'')+'|'+!!read('draft:'+id,null);if(target===mounted&&cover?.isConnected&&sig===lastSignature)return;unmount();mounted=target;lastSignature=sig;cover=D.createElement('div');cover.id='sw-origin-cover';cover.style.pointerEvents='auto';for(const el of Array.from(target.children)){hidden.push([el,el.style.display]);el.style.display='none'}// Text nodes must also be hidden without changing the underlying chat message.
 for(const n of Array.from(target.childNodes))if(n.nodeType===3&&n.textContent.trim()){const span=D.createElement('span');span.textContent=n.textContent;n.replaceWith(span);hidden.push([span,'']);span.style.display='none'}target.append(cover);const sh=cover.attachShadow({mode:'open'});const isStarted=msgs.length>1, ready=!!rec?.draft;sh.innerHTML=`<style>${CSS}</style><div class="cover index-cover"><div class="cover-grid"></div><div class="cover-orbit orbit-a"></div><div class="cover-orbit orbit-b"></div><img class="cover-emblem emblem-science" src="${ART.science}" alt=""><img class="cover-emblem emblem-magic" src="${ART.magic}" alt=""><div class="cover-top"><span><i></i> SCIENCE WORSHIP</span><span>ORIGIN / 2019</span></div><div class="cover-center"><img class="title-logo" src="${ART.title}" alt="とある魔術の禁書目録"><div class="cover-sub"><span></span> 某个科学与魔法交汇的世界 <span></span></div><h1>${ready?'开局档案':'命运建档'}</h1><p>${ready?`${esc(rec.draft.name)} · ${esc(rec.draft.identity)}<br>${esc(rec.draft.date)} · ${esc(clean(rec.draft.rank))}`:'当科学与魔法交织，属于你的故事即将开始。'}</p><div class="menu">${!isStarted?`<button type="button" class="primary" data-cover="start"><small>01 / NEW GAME</small><b>${ready?'重新建档':'开始游戏'}</b><span>↗</span></button>${read('draft:'+id,null)?'<button type="button" data-cover="resume"><small>02 / CONTINUE</small><b>继续建档</b><span>↗</span></button>':''}<button type="button" data-cover="library"><small>ARCHIVE / LOAD</small><b>读取建档</b><span>↗</span></button>`:ready?'<span class="micro">档案已封存 · 剧情进行中</span>':'<span class="micro">剧情进行中 · 不可重建</span>'}</div><div class="cover-feedback" role="status" aria-live="polite" hidden></div>${!isStarted?'<section class="cover-version" aria-label="版本与更新"></section>':''}</div><div class="cover-bottom"><span>ACADEMY CITY <i></i> THE OCCULT WORLD</span><span>NO. 00 / WORLD RECORD</span></div></div>`;bindCoverActions(sh,b=>activateCoverButton(b,sh));refreshCoverVersion(true)}
 function schedule(){if(dead)return;W.clearTimeout(timer);timer=W.setTimeout(mount,80)}
 function destroy(){dead=true;W.clearTimeout(timer);obs?.disconnect();for(const stop of stops)try{stop()}catch(_){}if(overlay){saveDraft();root?.remove();overlay=null;root=null}unmount();window.removeEventListener('pagehide',destroy);W.removeEventListener('sw-version-ui-change',onCoverVersionChange);if(W[KEY]?.destroy===destroy)delete W[KEY]}
-W[KEY]={destroy,open};W.addEventListener('sw-version-ui-change',onCoverVersionChange);window.addEventListener('pagehide',destroy,{once:true});const events=window.tavern_events||W.tavern_events||{};for(const [k,f] of Object.entries({CHAT_CHANGED:'chat_id_changed',MESSAGE_RECEIVED:'message_received',MESSAGE_SENT:'message_sent',MESSAGE_SWIPED:'message_swiped',MESSAGE_DELETED:'message_deleted',MESSAGE_EDITED:'message_edited',MESSAGE_UPDATED:'message_updated',CHARACTER_MESSAGE_RENDERED:'character_message_rendered',CHAT_CREATED:'chat_created'})){try{const s=api('eventOn')?.(events[k]||f,schedule);if(typeof s==='function')stops.push(s);else if(s?.stop)stops.push(()=>s.stop())}catch(_){}}obs=new W.MutationObserver(()=>{if((String(chat()[0]?.mes||'').includes(TOKEN)&&(!cover?.isConnected||!mounted?.isConnected))||(overlay&&cid()!==currentId))schedule()});obs.observe(D.body,{childList:true,subtree:true});schedule();
+W[KEY]={destroy,open};W.addEventListener('sw-version-ui-change',onCoverVersionChange);window.addEventListener('pagehide',destroy,{once:true});const events=window.tavern_events||W.tavern_events||{};for(const [k,f] of Object.entries({CHAT_CHANGED:'chat_id_changed',MESSAGE_RECEIVED:'message_received',MESSAGE_SENT:'message_sent',MESSAGE_SWIPED:'message_swiped',MESSAGE_DELETED:'message_deleted',MESSAGE_EDITED:'message_edited',MESSAGE_UPDATED:'message_updated',CHARACTER_MESSAGE_RENDERED:'character_message_rendered',CHAT_CREATED:'chat_created'})){try{const s=api('eventOn')?.(events[k]||f,schedule);if(typeof s==='function')stops.push(s);else if(s?.stop)stops.push(()=>s.stop())}catch(_){}}obs=new W.MutationObserver(()=>{if((chat().length===1&&(!openingAttempted||openingScope!==JSON.stringify([ctx().characterId??ctx().name2??'',cid()])))||(String(chat()[0]?.mes||'').includes(TOKEN)&&(!cover?.isConnected||!mounted?.isConnected))||(overlay&&cid()!==currentId))schedule()});obs.observe(D.body,{childList:true,subtree:true});schedule();
 })();
