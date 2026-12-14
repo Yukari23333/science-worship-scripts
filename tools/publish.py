@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run from a local clone of the configured repository, with Git authenticated."""
 import argparse, hashlib, json, subprocess, sys, urllib.request
-from build import ROOT, REPO, FILES, build, version, dump
+from build import ROOT, REPO, FILES, CARD_VERSIONS, build, version, dump
 
 def git(*args):return subprocess.check_output(['git',*args],cwd=ROOT,text=True).strip()
 def run(*args):subprocess.run(['git',*args],cwd=ROOT,check=True)
@@ -10,19 +10,22 @@ def verify(v):
     def get(f):
         with urllib.request.urlopen(base+f,timeout=30) as r:return r.read()
     manifest=json.loads(get('release.json'))
-    if manifest['version']!=v:raise RuntimeError('CDN 清单版本不匹配')
+    if manifest['version']!=v or manifest.get('compatibility',{}).get('cardVersions')!=CARD_VERSIONS:raise RuntimeError('CDN 清单版本或角色卡兼容声明不匹配')
     for f in FILES:
         b=get(f); info=manifest['files'][f]
         if len(b)!=info['bytes'] or hashlib.sha256(b).hexdigest()!=info['sha256']:raise RuntimeError('CDN 校验失败：'+f)
 
 def promote(v):
     verify(v)
-    p=ROOT/'channels.json';j=json.loads(p.read_text(encoding='utf-8'));key=v.split('.')[0]
+    p=ROOT/'channels.json';j=json.loads(p.read_text(encoding='utf-8'))
+    if j.get('1')!='1.0.14' or j.get('latest')!='1.0.14':raise RuntimeError('旧版渠道必须保留 1.0.14')
+    mapping=j.setdefault('cardVersions',{})
     nums=lambda s:tuple(map(int,s.split('.')))
-    if key in j and nums(j[key])>nums(v):raise RuntimeError('拒绝倒退已有版本')
-    j[key]=v;j['latest']=max((x for k,x in j.items() if k.isdigit()),key=nums)
-    p.write_bytes(dump(j).encode());run('add','--','channels.json')
-    if git('diff','--cached','--name-only'):run('commit','-m',f'Promote {v}')
+    for cv in CARD_VERSIONS:
+        if cv in mapping and nums(mapping[cv])>nums(v):raise RuntimeError('拒绝倒退已有兼容渠道')
+        mapping[cv]=v
+    p.write_bytes(dump(j).encode('utf-8'));run('add','--','channels.json')
+    if git('diff','--cached','--name-only'):run('commit','-m',f'Promote {v} for {CARD_VERSIONS}')
     run('push','origin','main');print('已发布 '+v)
 
 if __name__=='__main__':
@@ -39,7 +42,7 @@ if __name__=='__main__':
         if git('tag','--list',v):sys.exit('标签已存在；如已推送标签但尚未更新渠道，使用 --promote-only')
         if git('status','--porcelain','--','channels.json'):sys.exit('请先处理渠道文件改动')
         build(v)
-        run('add','--','src','dist','loaders','tools')
+        run('add','--','src','dist','loaders','tools','data')
         if git('diff','--cached','--name-only'):run('commit','-m',f'Build {v}')
         run('tag',v);run('push','origin','main');run('push','origin',f'refs/tags/{v}')
     try:promote(v)
