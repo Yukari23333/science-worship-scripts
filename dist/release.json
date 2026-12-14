@@ -8,8 +8,8 @@
   },
   "files": {
     "opening.js": {
-      "bytes": 405320,
-      "sha256": "5ec4416128cdb52acda33390c1badf5e8a48ff34e890a00ebe6a905f06d32926"
+      "bytes": 409951,
+      "sha256": "289dc9d150c55129cb4d8c446333c7958c764fc27f1af8cebcc555379de65293"
     },
     "status-bar.js": {
       "bytes": 224962,
