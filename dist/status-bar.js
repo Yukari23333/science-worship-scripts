@@ -1,4 +1,4 @@
-// Science Worship remote status-bar.js 1.1.2
+// Science Worship remote status-bar.js 1.1.1
 /* Science Worship / Academy City Terminal
  * Standalone Tavern Helper script. Read-only MVU adapter; no external assets.
  * Replace the original 悬浮状态栏 script, not MVU-ZOD / 变量结构 / 天数计算.
