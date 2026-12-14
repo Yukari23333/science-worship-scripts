@@ -1,45 +1,26 @@
 #!/usr/bin/env python3
-"""Build tagged distributions and the two Tavern Helper loaders. No network access."""
+"""Build the 1.1.x card-compatible distributions and standalone Tavern Helper plugins."""
 import argparse, hashlib, json, re, subprocess, shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 REPO='Yukari23333/science-worship-scripts'
 FILES=['status-bar.js','opening.js']
-CDNS=['https://testingcf.jsdelivr.net/gh/','https://cdn.jsdelivr.net/gh/','https://fastly.jsdelivr.net/gh/']
+CARD_VERSIONS=['20261214']
+META={'status-bar.js':('科学崇拜 · 远程状态栏','76b3bf7a-e31c-4608-970f-66c02b40a95d',['检查状态栏更新','应用状态栏更新']),'opening.js':('科学崇拜 · 远程开局','27f051b3-04ba-4b3f-9876-156fadd78058',['检查开局更新','应用开局更新','诊断开局'])}
 def dump(obj): return json.dumps(obj,ensure_ascii=False,indent=2)+'\n'
 def version(v):
-    if not re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)',v): raise ValueError('使用 x.y.z 格式的版本号，不加 v')
+    if not re.fullmatch(r'1\.1\.(0|[1-9]\d{0,5})',v): raise ValueError('本分支仅构建 1.1.x；旧版请使用对应旧标签')
     return v
-
 def loader(v,file):
-    cfg={'repo':REPO,'major':int(v.split('.')[0]),'min':'1.0.2' if v.split('.')[0]=='1' and tuple(map(int,v.split('.')))>=(1,0,2) else v,'files':FILES,'file':file,'wait':4000,'downloadWait':25000,'channels':['https://raw.githubusercontent.com/'+REPO+'/main/channels.json']+[x+REPO+'@main/channels.json' for x in CDNS],'bases':[x+REPO+'@{version}' for x in CDNS]+['https://raw.githubusercontent.com/'+REPO+'/{version}']}
-    resolver=(ROOT/'tools/resolver.js').read_text(encoding='utf-8')
-    return '''// Science Worship 远程加载器；由 tools/build.py 自动生成。
-const SW_REMOTE_CFG = %s;
-const SW_REMOTE_RESOLVER = %s;
-await (async cfg=>{
-  const W=window.parent;
-  const R=W.__SW_REMOTE_V1__||(W.__SW_REMOTE_V1__=new W.Function(SW_REMOTE_RESOLVER)());
-  let alive=true;const onHide=()=>{alive=false};window.addEventListener('pagehide',onHide,{once:true});
-  try {
-    const b=await R.pick(cfg);if(!alive)return;
-    const f=b.files[cfg.file];
-    const blob=URL.createObjectURL(new Blob([f.source,'\\n//# sourceURL='+f.url+'\\n'],{type:'text/javascript'}));
-    try{await import(blob)}finally{URL.revokeObjectURL(blob)}
-    R.note(cfg.file,{version:b.version,url:f.url,at:Date.now()});
-    console.info('[Science Worship remote] '+cfg.file+' '+b.version+' ← '+f.url);
-  }catch(e){
-    if(!alive)return;
-    R.note(cfg.file,{error:String(e),at:Date.now()});
-    console.error('[Science Worship remote]',cfg.file,e);
-    if(R.shouldToast()&&typeof toastr!=='undefined')toastr.error('远程脚本加载失败，请检查网络或版本发布情况。详情见控制台。','Science Worship',{timeOut:10000});
-    throw e;
-  }finally{window.removeEventListener('pagehide',onHide)}
-})(SW_REMOTE_CFG);
-'''%(json.dumps(cfg,ensure_ascii=False,separators=(',',':')),json.dumps(resolver,ensure_ascii=False))
-
+    version(v)
+    r=(ROOT/'tools/compat-resolver.js').read_text(encoding='utf-8')
+    t=(ROOT/'tools/compat-loader-template.js').read_text(encoding='utf-8')
+    return t.replace('__RESOLVER__',json.dumps(r,ensure_ascii=False),1).replace('__FILE__',json.dumps(file),1)
+def plugin(v,file):
+    name,uid,buttons=META[file]
+    return {'type':'script','enabled':True,'name':name,'id':uid,'info':'全局启用；按角色卡版本选择兼容更新渠道。20261214 使用 1.1.x，其他版本保留 1.0.14。请同时替换两个旧加载器。','content':loader(v,file),'button':{'enabled':True,'buttons':[{'name':n,'visible':True} for n in buttons]},'data':{},'export_with':{'data':True,'button':True}}
 def build(v):
-    v=version(v); manifest={'format':1,'version':v,'files':{}}
+    v=version(v); manifest={'format':1,'version':v,'compatibility':{'cardVersions':CARD_VERSIONS},'files':{}}
     for sub in ('dist','loaders'): (ROOT/sub).mkdir(exist_ok=True)
     for f in FILES:
         source=(ROOT/'src'/f).read_text(encoding='utf-8-sig')
@@ -47,23 +28,28 @@ def build(v):
         data=content.encode('utf-8'); (ROOT/'dist'/f).write_bytes(data)
         manifest['files'][f]={'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
         (ROOT/'loaders'/f.replace('.js','-loader.txt')).write_bytes(loader(v,f).encode('utf-8'))
+        (ROOT/'loaders'/f.replace('.js','-plugin.json')).write_bytes(dump(plugin(v,f)).encode('utf-8'))
         if shutil.which('node'):
             for code in (content,loader(v,f)):
                 subprocess.run(['node','--input-type=module','--check'],input=code.encode(),check=True)
-    (ROOT/'dist/release.json').write_bytes(dump(manifest).encode())
+    (ROOT/'dist/release.json').write_bytes(dump(manifest).encode('utf-8'))
     print('构建完成：'+v)
-
 def patch_card(v,path,out):
     d=json.loads(Path(path).read_text(encoding='utf-8-sig'))
+    cv=d.get('data',{}).get('character_version')
+    if cv not in CARD_VERSIONS or (d.get('character_version') and d['character_version']!=cv): raise ValueError('角色卡版本不兼容：'+str(cv))
     scripts=d['data']['extensions']['tavern_helper']['scripts']
-    names={'悬浮状态栏':'status-bar.js','自由开局 · 命运建档':'opening.js'}
-    for name,file in names.items():
-        hits=[s for s in scripts if s.get('name')==name and s.get('type')=='script']
-        if len(hits)!=1: raise ValueError('无法唯一定位：'+name)
-        hits[0]['content']=loader(v,file)
+    for f in FILES:
+        n=META[f][0]
+        hits=[s for s in scripts if s.get('name')==n and s.get('type')=='script']
+        if len(hits)>1: raise ValueError('脚本名称重复：'+n)
+        if hits: hits[0].update(content=loader(v,f),enabled=True)
+        else: scripts.append(plugin(v,f))
+    for s in scripts:
+        if s.get('name') in ('悬浮状态栏','自由开局 · 命运建档'): s['enabled']=False
     Path(out).write_bytes(dump(d).encode('utf-8'))
-
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('version');p.add_argument('--card');p.add_argument('--out');a=p.parse_args();build(a.version)
+    p=argparse.ArgumentParser();p.add_argument('version');p.add_argument('--card');p.add_argument('--out');a=p.parse_args()
     if bool(a.card)!=bool(a.out):p.error('--card 和 --out 必须同时使用')
+    build(a.version)
     if a.card:patch_card(a.version,a.card,a.out)
