@@ -46,6 +46,7 @@ const fmtDate=s=>{const [y,m,d]=s.split('-');return `${y}年-${m}月-${d}日`};
 // Select an existing greeting page without rewriting its text or variables.
 let openingScope='', openingAttempted=false, openingSwitch=null;
 async function locateOpening(){
+  if(W.__SW_OPENING_PLUGIN__){openingAttempted=true;return}
   const c=ctx(), id=cid(), msgs=chat(), first=msgs[0];
   if(dead||!id||c.groupId)return;
   const scope=JSON.stringify([c.characterId??c.name2??'',id]);
