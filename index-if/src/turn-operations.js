@@ -4,8 +4,8 @@ export function applyTurnOperations(stat, { knownEvents, chapterMeta }) {
   const lines = stat.篇章管理.篇章;
   const report = { applied: 0, rejected: [] };
   const reject = (op, reason) => report.rejected.push({ op, reason });
-  const ensure = k => lines[k] ??= {
-    名称: chapterMeta[k]?.name, 状态: '暂停', 进展: '',
+  const ensure = (k, name) => lines[k] ??= {
+    名称: chapterMeta[k]?.name ?? name, 状态: '暂停', 进展: '',
     参与: '未参与', 已完成: []
   };
   for (const op of operations) {
@@ -21,8 +21,13 @@ export function applyTurnOperations(stat, { knownEvents, chapterMeta }) {
     }
     if (op.类型 === '更新篇章') {
       const k = op.篇章;
-      if (!Object.hasOwn(chapterMeta, k)) { reject(op, '未知篇章'); continue; }
-      const line = ensure(k);
+      const canon = Object.hasOwn(chapterMeta, k);
+      if (!/^[A-Z]{3}$/.test(k) || (!canon && !Object.hasOwn(lines, k) && !op.名称?.trim())) {
+        reject(op, '原创篇章须有唯一三字母代码和名称'); continue;
+      }
+      const line = ensure(k, op.名称);
+      if (!canon && op.名称?.trim()) line.名称 = op.名称.trim();
+      if (!canon && ['进行中','暂停','已结束','已中止'].includes(op.状态)) line.状态 = op.状态;
       if (typeof op.进展 === 'string') line.进展 = op.进展;
       if (['直接','间接','未参与'].includes(op.参与)) line.参与 = op.参与;
       if (op.中止 === true) line.状态 = '已中止';
