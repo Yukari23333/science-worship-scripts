@@ -1,19 +1,19 @@
 {
   "format": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "compatibility": {
     "cardVersions": [
       "20261214"
     ]
   },
   "files": {
+    "status-bar.js": {
+      "bytes": 1678485,
+      "sha256": "36aa24a75c0cdc88530ed60b0decc474f18feb244260c53feaa85a73956313ce"
+    },
     "opening.js": {
       "bytes": 409951,
-      "sha256": "289dc9d150c55129cb4d8c446333c7958c764fc27f1af8cebcc555379de65293"
-    },
-    "status-bar.js": {
-      "bytes": 224962,
-      "sha256": "4343b3c8cecfc132a9307c44b20a8674716806b5efe536170aa18caa66172eab"
+      "sha256": "ac5185e5b9c28318797abc8db1d3b4da0c8eb791e5d09c25b2b5a68ca1a6174f"
     }
   }
 }
